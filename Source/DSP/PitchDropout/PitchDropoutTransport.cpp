@@ -17,6 +17,7 @@ void TransportTickProvider::reset() noexcept
 {
     runningTicks = 0.0;
     lastKnownBpm = 120.0;
+    lastTicksPerSample = 0.0;
 }
 
 TickBlock TransportTickProvider::beginBlock (const juce::AudioPlayHead* playHead, const int numSamples)
@@ -46,6 +47,16 @@ TickBlock TransportTickProvider::beginBlock (const juce::AudioPlayHead* playHead
         }
     }
 
+    runningTicks = block.startTicks + block.ticksPerSample * static_cast<double> (numSamples);
+    lastTicksPerSample = block.ticksPerSample;
+    return block;
+}
+
+TickBlock TransportTickProvider::continueBlock (const int numSamples) noexcept
+{
+    TickBlock block;
+    block.startTicks = runningTicks;
+    block.ticksPerSample = lastTicksPerSample;
     runningTicks = block.startTicks + block.ticksPerSample * static_cast<double> (numSamples);
     return block;
 }

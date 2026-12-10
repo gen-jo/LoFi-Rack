@@ -14,11 +14,13 @@ namespace LofiRackTests
 class RackHost final : public juce::AudioProcessor
 {
 public:
-    RackHost()
+    RackHost() : RackHost (LofiRack::createRackModules()) {}
+
+    explicit RackHost (std::vector<std::unique_ptr<LofiRack::LofiModule>> modules)
         : AudioProcessor (BusesProperties()
                               .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                               .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-          engine (LofiRack::createRackModules()),
+          engine (std::move (modules)),
           state (*this, nullptr, "Parameters", LofiRack::RackParameters::createLayout (engine.getModuleInfos()))
     {
         engine.bindParameters (state);

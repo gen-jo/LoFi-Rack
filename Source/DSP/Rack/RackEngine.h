@@ -48,6 +48,12 @@ public:
 
     static constexpr double powerFadeSeconds = 0.01;
 
+    /** AGE and MAGNITUDE glide to a new value over this time. */
+    static constexpr double macroRampSeconds = 0.03;
+
+    /** While a macro glides, the modules get their values in chunks of at most this many samples. */
+    static constexpr int macroChunkSize = 32;
+
 private:
     struct Slot
     {
@@ -58,7 +64,9 @@ private:
     static ProcessContext makeContext (const juce::AudioPlayHead* playHead) noexcept;
     static std::uint32_t pack (const Order& order) noexcept;
     Order unpack (std::uint32_t packed) const;
+    void processChain (juce::AudioBuffer<float>& buffer, const ProcessContext& context) noexcept;
     void processSlot (int moduleIndex, juce::AudioBuffer<float>& buffer, const ProcessContext& context) noexcept;
+    float readMacro (const std::atomic<float>* parameter, float fallback) const noexcept;
 
     std::vector<std::unique_ptr<LofiModule>> modules;
     std::vector<Slot> slots;
@@ -67,6 +75,7 @@ private:
 
     const std::atomic<float>* age = nullptr;
     const std::atomic<float>* magnitude = nullptr;
+    juce::SmoothedValue<float> smoothedAge { 0.0f }, smoothedMagnitude { 1.0f };
 
     juce::AudioBuffer<float> dryBuffer;
     float fadeStep = 1.0f;

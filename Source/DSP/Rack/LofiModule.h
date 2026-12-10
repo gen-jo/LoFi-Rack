@@ -19,6 +19,11 @@ struct ProcessContext
     /** Global macros, both 0..1. */
     float age = 0.0f;
     float magnitude = 1.0f;
+
+    /** Where this call starts inside the host block. The engine splits a block while a macro
+        ramps; the play head describes the start of the host block, so modules read the host
+        transport only when this is 0. */
+    int sampleOffset = 0;
 };
 
 /**
@@ -100,6 +105,7 @@ private:
     {
         int index = -1;
         float depth = 1.0f;
+        float curve = 1.0f;
     };
 
     ModuleInfo info;

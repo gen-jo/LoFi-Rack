@@ -141,7 +141,9 @@ void PitchDropoutModule::processBlock (juce::AudioBuffer<float>& buffer,
     if (numChannels == 0)
         return;
 
-    const auto tickBlock = transportTickProvider.beginBlock (context.playHead, numSamples);
+    // A later chunk of the same host block continues the ticks of the chunk before.
+    const auto tickBlock = context.sampleOffset == 0 ? transportTickProvider.beginBlock (context.playHead, numSamples)
+                                                     : transportTickProvider.continueBlock (numSamples);
 
     auto* leftChannel = buffer.getWritePointer (0);
     auto* rightChannel = numChannels > 1 ? buffer.getWritePointer (1) : nullptr;

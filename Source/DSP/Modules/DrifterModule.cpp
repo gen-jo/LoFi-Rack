@@ -132,7 +132,7 @@ void DrifterModule::sendTransport (const ProcessContext& context) noexcept
         lastIsPlaying = isPlaying;
     }
 
-    if (context.isPlaying && context.hasPpqPosition)
+    if (context.isPlaying && context.hasPpqPosition && context.sampleOffset == 0)
         rnbo->scheduleEvent (RNBO::BeatTimeEvent (now, context.ppqPosition));
 }
 

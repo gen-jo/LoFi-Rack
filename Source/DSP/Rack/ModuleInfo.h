@@ -55,6 +55,9 @@ struct MacroTarget
 
     /** Fraction of the parameter range that a macro at 100 % adds (AGE only). */
     float depth = 1.0f;
+
+    /** AGE only: offset = depth * age^curve. 1 = linear; above 1 the offset stays small at low AGE. */
+    float curve = 1.0f;
 };
 
 struct ModuleInfo

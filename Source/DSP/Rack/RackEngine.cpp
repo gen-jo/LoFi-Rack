@@ -57,6 +57,16 @@ void RackEngine::prepare (const double sampleRate, const int maximumBlockSize, c
 
     for (auto& slot : slots)
         slot.gain = slot.power == nullptr || slot.power->load() >= 0.5f ? 1.0f : 0.0f;
+
+    smoothedAge.reset (sampleRate, macroRampSeconds);
+    smoothedMagnitude.reset (sampleRate, macroRampSeconds);
+    smoothedAge.setCurrentAndTargetValue (readMacro (age, 0.0f));
+    smoothedMagnitude.setCurrentAndTargetValue (readMacro (magnitude, 1.0f));
+}
+
+float RackEngine::readMacro (const std::atomic<float>* parameter, const float fallback) const noexcept
+{
+    return parameter != nullptr ? parameter->load (std::memory_order_relaxed) * 0.01f : fallback;
 }
 
 void RackEngine::reset()
@@ -148,14 +158,42 @@ ProcessContext RackEngine::makeContext (const juce::AudioPlayHead* playHead) noe
 void RackEngine::process (juce::AudioBuffer<float>& buffer, const juce::AudioPlayHead* playHead) noexcept
 {
     auto context = makeContext (playHead);
-    context.age = age != nullptr ? age->load (std::memory_order_relaxed) * 0.01f : 0.0f;
-    context.magnitude = magnitude != nullptr ? magnitude->load (std::memory_order_relaxed) * 0.01f : 1.0f;
+    smoothedAge.setTargetValue (readMacro (age, 0.0f));
+    smoothedMagnitude.setTargetValue (readMacro (magnitude, 1.0f));
 
     const auto packed = packedOrder.load (std::memory_order_acquire);
 
     for (size_t position = 0; position < modules.size(); ++position)
         audioOrder[position] = static_cast<int> ((packed >> (position * bitsPerSlot)) & slotMask);
 
+    const auto numSamples = buffer.getNumSamples();
+
+    // Steady macros: one call per module for the whole block.
+    if (! smoothedAge.isSmoothing() && ! smoothedMagnitude.isSmoothing())
+    {
+        context.age = smoothedAge.getCurrentValue();
+        context.magnitude = smoothedMagnitude.getCurrentValue();
+        processChain (buffer, context);
+        return;
+    }
+
+    // A macro glides: short chunks, so the module values (gen~ / RNBO parameters, PD2 mix)
+    // follow the glide in small steps instead of one jump per host block.
+    for (auto start = 0; start < numSamples; start += macroChunkSize)
+    {
+        const auto length = juce::jmin (macroChunkSize, numSamples - start);
+        context.age = smoothedAge.skip (length);
+        context.magnitude = smoothedMagnitude.skip (length);
+        context.sampleOffset = start;
+
+        // Refers to the host buffer; no allocation for up to 32 channels.
+        juce::AudioBuffer<float> chunk (buffer.getArrayOfWritePointers(), buffer.getNumChannels(), start, length);
+        processChain (chunk, context);
+    }
+}
+
+void RackEngine::processChain (juce::AudioBuffer<float>& buffer, const ProcessContext& context) noexcept
+{
     for (size_t position = 0; position < modules.size(); ++position)
         processSlot (audioOrder[position], buffer, context);
 }

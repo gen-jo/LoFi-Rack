@@ -35,7 +35,7 @@ void LofiModule::rebuildMacroIndices()
             jassert (index >= 0); // a macro target names a parameter that does not exist
 
             if (index >= 0)
-                resolved.push_back ({ index, target.depth });
+                resolved.push_back ({ index, target.depth, target.curve });
         }
 
         return resolved;
@@ -66,7 +66,7 @@ void LofiModule::computeEffectiveValues (const ProcessContext& context) noexcept
     {
         const auto& spec = info.parameters[static_cast<size_t> (target.index)];
         auto& value = effectiveValues[static_cast<size_t> (target.index)];
-        value = Macros::applyAge (value, spec.minimum, spec.maximum, context.age, target.depth);
+        value = Macros::applyAge (value, spec.minimum, spec.maximum, context.age, target.depth, target.curve);
     }
 
     for (const auto& target : magnitudeIndices)

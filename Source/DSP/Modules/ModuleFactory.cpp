@@ -12,6 +12,11 @@ namespace
 // MAGNITUDE scales how much of the effect is heard; it never acts on Tapestop.
 constexpr float fullAgeDepth = 0.5f;
 
+// Flux Machine Saturate sounds like a distortion knob early: AGE adds only a little of it at low
+// and middle AGE (50 % -> +5 % of the range) and up to +30 % at 100 %.
+constexpr float fluxSaturateAgeDepth = 0.3f;
+constexpr float fluxSaturateAgeCurve = 2.5f;
+
 ModuleInfo makeInfo (const ModuleId id,
                      const char* prefix,
                      const char* displayName,
@@ -41,7 +46,7 @@ std::vector<std::unique_ptr<LofiModule>> createRackModules()
     modules.push_back (std::make_unique<GenModule> (
         Gen::fluxMachineExport(),
         makeInfo (ModuleId::fluxMachine, "fx_", "Flux Machine",
-                  { { "noise", fullAgeDepth }, { "saturate", fullAgeDepth }, { "dark", fullAgeDepth } },
+                  { { "noise", fullAgeDepth }, { "saturate", fluxSaturateAgeDepth, fluxSaturateAgeCurve }, { "dark", fullAgeDepth } },
                   { { "intensity" } })));
 
     modules.push_back (std::make_unique<GenModule> (

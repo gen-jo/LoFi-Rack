@@ -72,6 +72,10 @@ TEST_CASE ("AGE adds an offset and MAGNITUDE scales", "[macros]")
     CHECK_THAT (applyAge (50.0f, 0.0f, 100.0f, 0.3f, 1.0f), WithinAbs (80.0f, 1.0e-5));
     CHECK_THAT (applyAge (90.0f, 0.0f, 100.0f, 0.3f, 1.0f), WithinAbs (100.0f, 1.0e-5));
     CHECK_THAT (applyAge (40.0f, 0.0f, 100.0f, 0.0f, 1.0f), WithinAbs (40.0f, 1.0e-5));
+
+    // A curve keeps the offset small at low and middle AGE (Flux Machine Saturate: depth 0.3, curve 2.5).
+    CHECK_THAT (applyAge (0.0f, 0.0f, 100.0f, 0.5f, 0.3f, 2.5f), WithinAbs (5.303f, 1.0e-3));
+    CHECK_THAT (applyAge (0.0f, 0.0f, 100.0f, 1.0f, 0.3f, 2.5f), WithinAbs (30.0f, 1.0e-4));
     CHECK_THAT (applyMagnitude (80.0f, 0.0f, 0.5f), WithinAbs (40.0f, 1.0e-5));
     CHECK_THAT (applyMagnitude (80.0f, 0.0f, 1.0f), WithinAbs (80.0f, 1.0e-5));
     CHECK_THAT (applyMagnitude (80.0f, 0.0f, 0.0f), WithinAbs (0.0f, 1.0e-5));
@@ -415,4 +419,79 @@ TEST_CASE ("A slot that is switched off and on again does not play old audio", "
 
     REQUIRE (withoutCycle > 1.0); // Playtime really echoes the noise
     CHECK (withCycle < withoutCycle * 0.01);
+}
+
+namespace
+{
+/** Test module: y = x * amount; MAGNITUDE scales amount. */
+class GainModule final : public LofiRack::LofiModule
+{
+public:
+    GainModule() : LofiModule (makeInfo()) {}
+
+    void prepare (double, int) override {}
+    void reset() override {}
+
+private:
+    static LofiRack::ModuleInfo makeInfo()
+    {
+        LofiRack::ModuleInfo info;
+        info.prefix = "gain_";
+        info.displayName = "Gain";
+        LofiRack::ParameterSpec amount;
+        amount.key = "amount";
+        amount.name = "Amount";
+        amount.defaultValue = 1.0f;
+        info.parameters = { amount };
+        info.magnitudeTargets = { { "amount" } };
+        return info;
+    }
+
+    void processBlock (juce::AudioBuffer<float>& buffer, const LofiRack::ProcessContext&, const std::vector<float>& values) noexcept override
+    {
+        buffer.applyGain (values[0]);
+    }
+};
+} // namespace
+
+TEST_CASE ("A MAGNITUDE jump glides instead of stepping once per block", "[macros]")
+{
+    std::vector<std::unique_ptr<LofiRack::LofiModule>> modules;
+    modules.push_back (std::make_unique<GainModule>());
+    RackHost host (std::move (modules));
+    host.prepareToPlay (sampleRate, blockSize);
+
+    juce::AudioBuffer<float> buffer (2, blockSize);
+    juce::MidiBuffer midi;
+    const auto process = [&]
+    {
+        for (auto channel = 0; channel < 2; ++channel)
+            juce::FloatVectorOperations::fill (buffer.getWritePointer (channel), 1.0f, blockSize);
+
+        host.processBlock (buffer, midi);
+    };
+
+    process();
+    CHECK (buffer.getSample (0, blockSize - 1) == 1.0f);
+
+    host.setParameter (LofiRack::RackParameters::magnitudeId, 0.0f);
+
+    auto previous = 1.0f;
+    auto largestStep = 0.0f;
+    const auto rampBlocks = static_cast<int> (std::ceil (LofiRack::RackEngine::macroRampSeconds * sampleRate / blockSize)) + 1;
+
+    for (auto block = 0; block < rampBlocks; ++block)
+    {
+        process();
+
+        for (auto sample = 0; sample < blockSize; ++sample)
+        {
+            largestStep = juce::jmax (largestStep, std::abs (buffer.getSample (0, sample) - previous));
+            previous = buffer.getSample (0, sample);
+        }
+    }
+
+    // 30 ms glide in 32-sample chunks at 48 kHz: steps of about 0.022 instead of one jump of 1.
+    CHECK (largestStep < 0.03f);
+    CHECK (previous == 0.0f);
 }

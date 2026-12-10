@@ -23,9 +23,13 @@ public:
 
     TickBlock beginBlock (const juce::AudioPlayHead* playHead, int numSamples);
 
+    /** Rack addition: the next samples of the same host block, without reading the play head again. */
+    TickBlock continueBlock (int numSamples) noexcept;
+
 private:
     double sampleRate = 44100.0;
     double runningTicks = 0.0;
     double lastKnownBpm = 120.0;
+    double lastTicksPerSample = 0.0;
 };
 } // namespace BA::PitchDropout
