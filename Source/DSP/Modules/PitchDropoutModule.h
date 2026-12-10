@@ -15,6 +15,7 @@ public:
 
     void prepare (double sampleRate, int maximumBlockSize) override;
     void reset() override;
+    void clearAudioMemory() noexcept override { reset(); }
 
     /** The PD2 parameters with the ranges and defaults of the PD2 plugin. */
     static std::vector<ParameterSpec> createParameterSpecs();

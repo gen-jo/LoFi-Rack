@@ -64,6 +64,12 @@ public:
     juce::AudioProcessorValueTreeState state;
 };
 
+inline void solo (RackHost& host, LofiRack::ModuleId id)
+{
+    host.setAllSlots (false);
+    host.setParameter (LofiRack::powerParameterId (host.engine.getModule (static_cast<int> (id)).getInfo()), 1.0f);
+}
+
 inline void fillNoise (juce::AudioBuffer<float>& buffer, juce::Random& random, float level = 0.5f)
 {
     for (auto channel = 0; channel < buffer.getNumChannels(); ++channel)

@@ -183,6 +183,8 @@ void RackEngine::processSlot (const int moduleIndex, juce::AudioBuffer<float>& b
 
         if (target > 0.0f)
             module.process (buffer, context);
+        else
+            module.clearAudioMemory();
 
         return;
     }
@@ -207,5 +209,9 @@ void RackEngine::processSlot (const int moduleIndex, juce::AudioBuffer<float>& b
     }
 
     slot.gain = gain;
+
+    // Faded out completely: clear tape and delay buffers now, while the slot is silent.
+    if (gain == 0.0f)
+        module.clearAudioMemory();
 }
 } // namespace LofiRack

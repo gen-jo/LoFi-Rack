@@ -7,9 +7,10 @@ namespace LofiRack
 {
 namespace
 {
-// AGE adds (AGE % x depth) of the parameter range on top of the module's own value.
+// AGE adds (AGE % x depth) of the parameter range on top of the module's own value:
+// AGE 100 % = +50 % of each target's range.
 // MAGNITUDE scales how much of the effect is heard; it never acts on Tapestop.
-constexpr float fullAgeDepth = 1.0f;
+constexpr float fullAgeDepth = 0.5f;
 
 ModuleInfo makeInfo (const ModuleId id,
                      const char* prefix,
@@ -52,7 +53,8 @@ std::vector<std::unique_ptr<LofiModule>> createRackModules()
     auto pitchDropoutInfo = makeInfo (ModuleId::pitchDropout, "pd_", "Pitch Dropout 2",
                                       { { BA::PitchDropout::Parameters::Ids::muffle, fullAgeDepth },
                                         { BA::PitchDropout::Parameters::Ids::noiseAmount, fullAgeDepth } },
-                                      { { BA::PitchDropout::Parameters::Ids::amount } });
+                                      // PD2's own Mix already scales all its intensities.
+                                      { { BA::PitchDropout::Parameters::Ids::mix } });
     pitchDropoutInfo.parameters = PitchDropoutModule::createParameterSpecs();
     modules.push_back (std::make_unique<PitchDropoutModule> (std::move (pitchDropoutInfo)));
 

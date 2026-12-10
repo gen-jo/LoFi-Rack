@@ -17,6 +17,7 @@ public:
 
     void prepare (double sampleRate, int maximumBlockSize) override;
     void reset() override;
+    void clearAudioMemory() noexcept override;
 
     /** Index of each host parameter inside the gen~ export. */
     const std::vector<int>& getGenIndices() const noexcept { return genIndices; }

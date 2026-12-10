@@ -1,6 +1,7 @@
 #include "GenModule.h"
 #include "GenParameterNames.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -108,6 +109,18 @@ void GenModule::reset()
 
     // gen~ reset() restores the export's own defaults, so send every value again.
     lastSentValues.assign (genIndices.size(), notSent());
+    lastBpm = -1.0f;
+    lastIsPlaying = -1.0f;
+}
+
+void GenModule::clearAudioMemory() noexcept
+{
+    // gen~ reset() zeroes its delay lines and data buffers in place (no allocation after the
+    // first reset). It also restores the export's defaults, so every value is sent again.
+    if (state != nullptr)
+        api.reset (state);
+
+    std::fill (lastSentValues.begin(), lastSentValues.end(), notSent());
     lastBpm = -1.0f;
     lastIsPlaying = -1.0f;
 }

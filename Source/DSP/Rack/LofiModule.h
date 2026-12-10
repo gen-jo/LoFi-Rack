@@ -45,6 +45,10 @@ public:
     /** Message thread. Clears the DSP state (delay lines, tape buffers). */
     virtual void reset() = 0;
 
+    /** Audio thread. Clears audio memory (tape and delay buffers) without allocating, so a module
+        that is switched back on does not play old audio. Called when a slot has faded out. */
+    virtual void clearAudioMemory() noexcept {}
+
     /** Audio thread. Processes the buffer in place. */
     void process (juce::AudioBuffer<float>& buffer, const ProcessContext& context) noexcept;
 

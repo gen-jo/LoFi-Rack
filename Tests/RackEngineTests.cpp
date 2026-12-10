@@ -359,3 +359,60 @@ TEST_CASE ("Audio passes through every module and the modules act on it", "[modu
             CHECK (differenceEnergy > 1.0e-4 * inputEnergy);
     }
 }
+
+TEST_CASE ("A slot that is switched off and on again does not play old audio", "[bypass]")
+{
+    const juce::ScopedJuceInitialiser_GUI juceInitialiser;
+
+    const auto echoEnergyAfterNoise = [] (bool cyclePower)
+    {
+        RackHost host;
+        solo (host, LofiRack::ModuleId::playtime);
+        host.setParameter ("pt_feedback", 60.0f);
+        host.setParameter ("pt_mix", 100.0f);
+        host.prepareToPlay (sampleRate, blockSize);
+
+        juce::Random random (5);
+        juce::AudioBuffer<float> buffer (2, blockSize);
+        juce::MidiBuffer midi;
+
+        for (auto block = 0; block < 100; ++block)
+        {
+            fillNoise (buffer, random);
+            host.processBlock (buffer, midi);
+        }
+
+        if (cyclePower)
+        {
+            host.setParameter ("pt_on", 0.0f);
+
+            for (auto block = 0; block < 4; ++block)
+            {
+                buffer.clear();
+                host.processBlock (buffer, midi);
+            }
+
+            host.setParameter ("pt_on", 1.0f);
+        }
+
+        double energy = 0.0;
+
+        for (auto block = 0; block < 200; ++block)
+        {
+            buffer.clear();
+            host.processBlock (buffer, midi);
+
+            for (auto channel = 0; channel < 2; ++channel)
+                for (auto sample = 0; sample < blockSize; ++sample)
+                    energy += static_cast<double> (buffer.getSample (channel, sample)) * buffer.getSample (channel, sample);
+        }
+
+        return energy;
+    };
+
+    const auto withoutCycle = echoEnergyAfterNoise (false);
+    const auto withCycle = echoEnergyAfterNoise (true);
+
+    REQUIRE (withoutCycle > 1.0); // Playtime really echoes the noise
+    CHECK (withCycle < withoutCycle * 0.01);
+}

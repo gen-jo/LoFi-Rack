@@ -70,11 +70,6 @@ void render (const juce::String& name, const juce::AudioBuffer<float>& input, do
     writeWav (folder.getChildFile (name + ".wav"), output, sampleRate);
 }
 
-void solo (RackHost& host, LofiRack::ModuleId id)
-{
-    host.setAllSlots (false);
-    host.setParameter (LofiRack::powerParameterId (host.engine.getModule (static_cast<int> (id)).getInfo()), 1.0f);
-}
 } // namespace
 
 // Writes listening examples to Out/Renders (not part of the normal test run).
