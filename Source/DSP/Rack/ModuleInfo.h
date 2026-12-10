@@ -38,6 +38,12 @@ struct ParameterSpec
     float defaultValue = 0.0f;
     juce::StringArray choices;
 
+    /** Step size of a continuous parameter (0 = none). */
+    float interval = 0.0f;
+
+    /** Unit or label token of the original DSP name (gen~: "Percent", "Notes", "Enabled", ...). */
+    juce::String sourceUnit;
+
     /** Name of the parameter inside the original DSP (gen~ name, RNBO id or PD2 id). */
     juce::String sourceName;
 };

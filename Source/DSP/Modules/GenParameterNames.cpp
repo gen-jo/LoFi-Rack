@@ -75,6 +75,12 @@ std::optional<ParameterSpec> parse (const juce::String& genName,
     {
         const auto unit = parts.size() > 2 ? parts[2] : juce::String();
         spec.unit = unitSymbol (unit);
+        spec.sourceUnit = unit == "None" ? juce::String() : unit;
+
+        // slider_<Name>_<Unit>_<step before point>_<step after point>, as the gen wrapper reads it.
+        if (parts.size() >= 5)
+            spec.interval = juce::jmax (0.0f, (parts[parts.size() - 2] + "." + parts[parts.size() - 1]).getFloatValue());
+
         spec.kind = unit == "Notes" ? ParameterSpec::Kind::integer : ParameterSpec::Kind::continuous;
         return spec;
     }
@@ -99,6 +105,7 @@ std::optional<ParameterSpec> parse (const juce::String& genName,
     if (type == "toggle")
     {
         const auto label = parts.size() > 2 ? parts[2] : juce::String();
+        spec.sourceUnit = label;
 
         if (label == "Enabled")
         {

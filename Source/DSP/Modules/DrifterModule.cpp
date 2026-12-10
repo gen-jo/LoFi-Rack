@@ -62,6 +62,10 @@ DrifterModule::DrifterModule (ModuleInfo moduleInfo)
         else
         {
             spec.kind = ParameterSpec::Kind::continuous;
+
+            // RNBO "steps" quantise the value, as in the plugin's sliders (RNBOEditor).
+            if (info.steps > 1)
+                spec.interval = (spec.maximum - spec.minimum) / static_cast<float> (info.steps - 1);
         }
 
         specs.push_back (spec);

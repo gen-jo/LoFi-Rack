@@ -29,7 +29,7 @@ std::unique_ptr<juce::RangedAudioParameter> createParameter (const ModuleInfo& m
     }
 
     return std::make_unique<juce::AudioParameterFloat> (id, name,
-                                                        juce::NormalisableRange<float> (spec.minimum, spec.maximum),
+                                                        juce::NormalisableRange<float> (spec.minimum, spec.maximum, spec.interval),
                                                         spec.defaultValue,
                                                         juce::AudioParameterFloatAttributes().withLabel (spec.unit));
 }
