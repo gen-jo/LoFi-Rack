@@ -39,9 +39,10 @@ std::unique_ptr<ModuleVisuals> createFluxMachineVisuals()
 
 std::unique_ptr<PanelHost> createFluxMachinePanel (State& state, const ModuleInfo& info, ModuleVisuals& visuals)
 {
-    // The original editor puts its preset bar in the top 9.3 % (PluginEditor::resized).
+    // The original editor puts its preset bar in the top 9.3 % (PluginEditor::resized); the
+    // INTENSITY tag reaches a little into it, so cut slightly less.
     return std::make_unique<PanelHost> (std::make_unique<FluxMachineContent> (state, info, visuals),
                                         LoFiFluxMachineUI::UI::getRatioWidthOverHeight(),
-                                        0.093f);
+                                        0.082f);
 }
 } // namespace LofiRack::UI

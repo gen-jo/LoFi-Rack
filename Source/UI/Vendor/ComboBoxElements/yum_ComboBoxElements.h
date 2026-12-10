@@ -88,16 +88,18 @@ namespace YumAudio
 					
 				}
 
+				// LoFi Rack: the original moved each member into itself (undefined behaviour);
+				// this takes the drawables from other, which is what the original meant.
 				Initializer (const Initializer& other)
 				:
-				offDisabled (std::move(offDisabled)),
-                offNormal (std::move(offNormal)),
-                offHover (std::move(offHover)),
-                offClick (std::move(offClick)),
-                onDisabled (std::move(onDisabled)),
-                onNormal (std::move(onNormal)),
-                onHover (std::move(onHover)),
-                onClick (std::move(onClick)) 
+				offDisabled (std::move (const_cast<Initializer&> (other).offDisabled)),
+				offNormal (std::move (const_cast<Initializer&> (other).offNormal)),
+				offHover (std::move (const_cast<Initializer&> (other).offHover)),
+				offClick (std::move (const_cast<Initializer&> (other).offClick)),
+				onDisabled (std::move (const_cast<Initializer&> (other).onDisabled)),
+				onNormal (std::move (const_cast<Initializer&> (other).onNormal)),
+				onHover (std::move (const_cast<Initializer&> (other).onHover)),
+				onClick (std::move (const_cast<Initializer&> (other).onClick))
 				{
 					
 				}

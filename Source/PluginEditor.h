@@ -9,6 +9,11 @@
 
 class PluginProcessor;
 
+namespace LofiRack::UI
+{
+class RackView;
+}
+
 #if JucePlugin_Build_Standalone
 class StandaloneTransportWindow;
 
@@ -32,8 +37,7 @@ public:
 private:
     PluginProcessor& pluginProcessor;
 
-    // Phase 1 placeholder: every host parameter as a generic control. The rack UI is Phase 2.
-    juce::GenericAudioProcessorEditor parameterView;
+    std::unique_ptr<LofiRack::UI::RackView> rackView;
 
 #if JucePlugin_Build_Standalone
     void updateStandaloneTransportWindow();

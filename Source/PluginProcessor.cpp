@@ -3,32 +3,8 @@
 #include "ProductConfig.h"
 #include "DSP/Modules/ModuleFactory.h"
 #include "DSP/Rack/RackParameters.h"
+#include "DSP/Rack/RackState.h"
 
-namespace
-{
-const juce::Identifier rackStateType { "LofiRackState" };
-const juce::Identifier orderProperty { "order" };
-
-juce::String orderToString (const LofiRack::RackEngine::Order& order)
-{
-    juce::StringArray items;
-
-    for (const auto index : order)
-        items.add (juce::String (index));
-
-    return items.joinIntoString (",");
-}
-
-LofiRack::RackEngine::Order orderFromString (const juce::String& text)
-{
-    LofiRack::RackEngine::Order order;
-
-    for (const auto& item : juce::StringArray::fromTokens (text, ",", {}))
-        order.push_back (item.getIntValue());
-
-    return order;
-}
-} // namespace
 
 PluginProcessor::PluginProcessor()
 #if ! JucePlugin_IsMidiEffect
@@ -170,11 +146,7 @@ juce::AudioProcessorEditor* PluginProcessor::createEditor()
 void PluginProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     juce::ValueTree state ("PluginState");
-    state.addChild (valueTreeState.copyState(), -1, nullptr);
-
-    juce::ValueTree rackState (rackStateType);
-    rackState.setProperty (orderProperty, orderToString (rackEngine.getOrder()), nullptr);
-    state.addChild (rackState, -1, nullptr);
+    state.addChild (LofiRack::RackState::create (valueTreeState, rackEngine), -1, nullptr);
 
 #if JucePlugin_Build_Standalone
     state.addChild (standaloneTransport.createState(), -1, nullptr);
@@ -194,11 +166,7 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
     if (! state.isValid())
         return;
 
-    if (const auto parameterState = state.getChildWithName (valueTreeState.state.getType()); parameterState.isValid())
-        valueTreeState.replaceState (parameterState);
-
-    if (const auto rackState = state.getChildWithName (rackStateType); rackState.isValid())
-        rackEngine.setOrder (orderFromString (rackState.getProperty (orderProperty).toString()));
+    LofiRack::RackState::apply (state.getChildWithName (LofiRack::RackState::treeType()), valueTreeState, rackEngine);
 
 #if JucePlugin_Build_Standalone
     if (const auto transportState = state.getChildWithName (BA::StandaloneTransport::Controller::stateType());

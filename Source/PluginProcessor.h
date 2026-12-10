@@ -3,6 +3,7 @@
 #include <JuceHeader.h>
 
 #include "DSP/Rack/RackEngine.h"
+#include "UI/Hosts/RackVisuals.h"
 
 #if JucePlugin_Build_Standalone
 #include <BA_StandaloneTransport/BA_StandaloneTransport.h>
@@ -53,6 +54,7 @@ public:
 
     juce::AudioProcessorValueTreeState& parameters() noexcept { return valueTreeState; }
     LofiRack::RackEngine& rack() noexcept { return rackEngine; }
+    LofiRack::UI::RackVisuals& visuals() noexcept { return rackVisuals; }
 
 private:
 #if JucePlugin_Build_Standalone
@@ -65,6 +67,7 @@ private:
 
     LofiRack::RackEngine rackEngine;
     juce::AudioProcessorValueTreeState valueTreeState;
+    LofiRack::UI::RackVisuals rackVisuals { rackEngine };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

@@ -1,14 +1,12 @@
 #include "ModuleVisuals.h"
 
-#include <cmath>
-
 namespace LofiRack::UI
 {
 void ScopeHistory::prepare (const double sampleRate, const double secondsShown)
 {
     samplesPerPoint = juce::jmax (1, juce::roundToInt (sampleRate * secondsShown / size));
     counter = 0;
-    windowValue.fill (0.0f);
+    windowStarted = false;
 }
 
 void ScopeHistory::push (const float* const* signals, const int numSignals, const int numSamples) noexcept
@@ -22,39 +20,56 @@ void ScopeHistory::push (const float* const* signals, const int numSignals, cons
     {
         for (auto signal = 0; signal < count; ++signal)
         {
+            const auto index = static_cast<size_t> (signal);
             const auto value = signals[signal][sample];
 
-            if (std::abs (value) >= std::abs (windowValue[static_cast<size_t> (signal)]))
-                windowValue[static_cast<size_t> (signal)] = value;
+            if (! windowStarted)
+            {
+                windowMin[index] = value;
+                windowMax[index] = value;
+            }
+            else
+            {
+                windowMin[index] = juce::jmin (windowMin[index], value);
+                windowMax[index] = juce::jmax (windowMax[index], value);
+            }
         }
+
+        windowStarted = true;
 
         if (++counter < samplesPerPoint)
             continue;
 
         counter = 0;
-        const auto position = writePosition.load (std::memory_order_relaxed);
+        windowStarted = false;
+        const auto position = static_cast<size_t> (writePosition.load (std::memory_order_relaxed));
 
         for (auto signal = 0; signal < count; ++signal)
         {
-            values[static_cast<size_t> (signal)][static_cast<size_t> (position)].store (windowValue[static_cast<size_t> (signal)],
-                                                                                         std::memory_order_relaxed);
-            windowValue[static_cast<size_t> (signal)] = 0.0f;
+            const auto index = static_cast<size_t> (signal);
+            minValues[index][position].store (windowMin[index], std::memory_order_relaxed);
+            maxValues[index][position].store (windowMax[index], std::memory_order_relaxed);
         }
 
-        writePosition.store ((position + 1) % size, std::memory_order_release);
+        writePosition.store ((static_cast<int> (position) + 1) % size, std::memory_order_release);
     }
 }
 
-bool ScopeHistory::read (const int signal, std::array<float, size>& destination) const noexcept
+bool ScopeHistory::read (const int signal, Points& minima, Points& maxima) const noexcept
 {
     if (signal < 0 || signal >= getNumSignals())
         return false;
 
     const auto start = writePosition.load (std::memory_order_acquire);
-    const auto& source = values[static_cast<size_t> (signal)];
+    const auto& mins = minValues[static_cast<size_t> (signal)];
+    const auto& maxs = maxValues[static_cast<size_t> (signal)];
 
     for (auto i = 0; i < size; ++i)
-        destination[static_cast<size_t> (i)] = source[static_cast<size_t> ((start + i) % size)].load (std::memory_order_relaxed);
+    {
+        const auto source = static_cast<size_t> ((start + i) % size);
+        minima[static_cast<size_t> (i)] = mins[source].load (std::memory_order_relaxed);
+        maxima[static_cast<size_t> (i)] = maxs[source].load (std::memory_order_relaxed);
+    }
 
     return true;
 }

@@ -23,22 +23,27 @@ public:
     /** Message thread. */
     void prepare (double sampleRate, double secondsShown = 2.5);
 
-    /** Audio thread. Keeps the sample with the largest magnitude of each window. */
+    /** Audio thread. Keeps the smallest and largest value of each window. */
     void push (const float* const* signals, int numSignals, int numSamples) noexcept;
 
+    using Points = std::array<float, size>;
+
     /** Message thread. Writes the history of one signal, oldest first. Returns false if empty. */
-    bool read (int signal, std::array<float, size>& destination) const noexcept;
+    bool read (int signal, Points& minima, Points& maxima) const noexcept;
 
     int getNumSignals() const noexcept { return numSignalsSeen.load (std::memory_order_relaxed); }
 
 private:
-    std::array<std::array<std::atomic<float>, size>, maxSignals> values {};
+    std::array<std::array<std::atomic<float>, size>, maxSignals> minValues {};
+    std::array<std::array<std::atomic<float>, size>, maxSignals> maxValues {};
     std::atomic<int> writePosition { 0 };
     std::atomic<int> numSignalsSeen { 0 };
 
     int samplesPerPoint = 400;
     int counter = 0;
-    std::array<float, maxSignals> windowValue {};
+    std::array<float, maxSignals> windowMin {};
+    std::array<float, maxSignals> windowMax {};
+    bool windowStarted = false;
 };
 
 /**

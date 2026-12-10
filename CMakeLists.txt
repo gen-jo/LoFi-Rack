@@ -324,6 +324,7 @@ set(LOFI_RACK_DSP_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/LofiModule.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/RackEngine.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/RackParameters.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/RackState.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/GenParameterNames.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/GenModule.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/DrifterModule.cpp"
@@ -407,7 +408,7 @@ if(_rack_assets)
   list(APPEND LOFI_PANEL_BINARY_DATA RackBinaryData)
 endif()
 
-# The copied panel .cpp files are compiled through the *PanelSources.cpp wrappers, which map
+# The copied panel .cpp files are compiled through the <Panel>Panel.cpp wrappers, which map
 # BinaryData to the panel's own namespace. Every other .cpp under Source/UI is compiled directly.
 file(GLOB_RECURSE LOFI_RACK_UI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/UI/*.cpp")
 list(FILTER LOFI_RACK_UI_SOURCES EXCLUDE REGEX "/Source/UI/Vendor/yum_Oscilloscope/")
@@ -483,6 +484,7 @@ if(BUILD_TESTING)
 
     target_compile_definitions(PluginProductTests PRIVATE
       LOFI_RACK_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Tests"
+      JUCE_MODAL_LOOPS_PERMITTED=1
       JUCE_WEB_BROWSER=0
       JUCE_USE_CURL=0
     )

@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
+#include "UI/Rack/RackView.h"
 
 #if JucePlugin_Build_Standalone
 #include <BA_StandaloneTransport/BA_StandaloneTransport.h>
@@ -11,14 +12,13 @@
 
 namespace
 {
-constexpr int minimumEditorWidth = 520;
-constexpr int minimumEditorHeight = 280;
-constexpr int maximumEditorWidth = 1920;
-constexpr int maximumEditorHeight = 1440;
+// The rack is designed at 1200 x 640 and scales uniformly.
+constexpr int designWidth = LofiRack::UI::RackView::designWidth;
+constexpr int designHeight = LofiRack::UI::RackView::designHeight;
+constexpr int minimumEditorWidth = designWidth * 3 / 4;
+constexpr int maximumEditorWidth = designWidth * 2;
 
 #if JucePlugin_Build_Standalone
-constexpr int defaultWidth = 760;
-constexpr int defaultEditorHeight = 420;
 constexpr int standaloneWindowGap = 12;
 #endif
 } // namespace
@@ -75,7 +75,7 @@ public:
 PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     : AudioProcessorEditor (&processorToUse),
       pluginProcessor (processorToUse),
-      parameterView (processorToUse)
+      rackView (std::make_unique<LofiRack::UI::RackView> (processorToUse.parameters(), processorToUse.rack(), processorToUse.visuals()))
 #if JucePlugin_Build_Standalone
     , standaloneTransportWindow (std::make_unique<StandaloneTransportWindow> (
           processorToUse.standaloneTransportController(),
@@ -88,15 +88,18 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
  #endif
 #endif
 {
-    addAndMakeVisible (parameterView);
+    addAndMakeVisible (*rackView);
     setResizable (true, true);
     setResizeLimits (minimumEditorWidth,
-                     minimumEditorHeight,
+                     minimumEditorWidth * designHeight / designWidth,
                      maximumEditorWidth,
-                     maximumEditorHeight);
+                     maximumEditorWidth * designHeight / designWidth);
+
+    if (auto* constrainer = getConstrainer())
+        constrainer->setFixedAspectRatio (static_cast<double> (designWidth) / designHeight);
 
 #if JucePlugin_Build_Standalone
-    setSize (defaultWidth, defaultEditorHeight);
+    setSize (designWidth, designHeight);
     lastStandaloneEditorBounds = getScreenBounds();
     updateStandaloneTransportWindow();
 
@@ -104,12 +107,14 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     updateStandaloneAudioFilePlayerWindow();
  #endif
 #else
-    setSize (640, 400);
+    setSize (designWidth, designHeight);
 #endif
 }
 
 PluginEditor::~PluginEditor()
 {
+    rackView.reset();
+
 #if JucePlugin_Build_Standalone
     standaloneTransportWindow.reset();
 
@@ -121,27 +126,14 @@ PluginEditor::~PluginEditor()
 
 void PluginEditor::paint (juce::Graphics& graphics)
 {
-    juce::ignoreUnused (pluginProcessor);
-
-    juce::ColourGradient background (juce::Colour (0xff1b2027),
-                                     0.0f,
-                                     0.0f,
-                                     juce::Colour (0xff11151a),
-                                     0.0f,
-                                     static_cast<float> (getHeight()),
-                                     false);
-    graphics.setGradientFill (background);
-    graphics.fillAll();
-
-#if JucePlugin_Build_Standalone
-    graphics.setColour (juce::Colour (0x331b2027));
-    graphics.fillRoundedRectangle (getLocalBounds().toFloat().reduced (8.0f), 10.0f);
-#endif
+    graphics.fillAll (juce::Colour (0xff1c1d21));
 }
 
 void PluginEditor::resized()
 {
-    parameterView.setBounds (getLocalBounds().reduced (8));
+    rackView->setBounds (0, 0, designWidth, designHeight);
+    rackView->setTransform (juce::AffineTransform::scale (static_cast<float> (getWidth()) / designWidth,
+                                                          static_cast<float> (getHeight()) / designHeight));
 }
 
 void PluginEditor::moved()
