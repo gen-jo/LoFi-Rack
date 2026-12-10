@@ -221,7 +221,8 @@ namespace Oscilloscope
 
         Clock clock;
         void vBlankCallback ();
-        VBlankAttachment vBlankAttachment{ this, std::bind (&Display::vBlankCallback, this) };
+        // LoFi Rack: lambda instead of std::bind, which is ambiguous with JUCE 8's VBlankAttachment.
+        VBlankAttachment vBlankAttachment{ this, [this] { vBlankCallback(); } };
 
         // timer runs on 24 fps and continues reading and painting when vBlankCallbacks stops
         void timerCallback () override;

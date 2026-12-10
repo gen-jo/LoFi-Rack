@@ -1,4 +1,4 @@
-/*  Copied from Yum-Audio/yum_ComboBoxElements (see SOURCE.md). RNBO-specific code removed. */
+/*  Copied from Yum-Audio/yum_ComboBoxElements (see Source/UI/SOURCE.md). RNBO-specific code removed. */
 #pragma once
 
 #include <juce_core/juce_core.h>

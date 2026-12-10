@@ -1,15 +1,16 @@
 #include "PitchDropoutDisplayComponent.h"
 
 #include "PitchDropoutLookAndFeel.h"
-#include "../DSP/PitchDropoutParameters.h"
+#include "../../../DSP/PitchDropout/PitchDropoutParameters.h"
 
-#include "BinaryData.h"
+// LoFi Rack: binary data comes from the panel wrapper (<Panel>Panel.cpp).
 
 namespace BA::PitchDropout
 {
 
 VisualisationDisplayComponent::VisualisationDisplayComponent (
     juce::AudioProcessorValueTreeState& valueTreeState,
+    const juce::String& idPrefix,
     const PitchDropoutVisualisationData& visualisationDataToUse)
     : visualisationData (visualisationDataToUse)
 {
@@ -21,10 +22,10 @@ VisualisationDisplayComponent::VisualisationDisplayComponent (
     displayGlass = juce::ImageCache::getFromMemory (BinaryData::Figma_Display_Glass_png,
                                                     BinaryData::Figma_Display_Glass_pngSize);
 
-    muffleParam = valueTreeState.getRawParameterValue (Parameters::Ids::muffle);
-    noiseParam  = valueTreeState.getRawParameterValue (Parameters::Ids::noiseAmount);
-    warbleParam = valueTreeState.getRawParameterValue (Parameters::Ids::warble);
-    widthParam  = valueTreeState.getRawParameterValue (Parameters::Ids::width);
+    muffleParam = valueTreeState.getRawParameterValue (idPrefix + Parameters::Ids::muffle);
+    noiseParam  = valueTreeState.getRawParameterValue (idPrefix + Parameters::Ids::noiseAmount);
+    warbleParam = valueTreeState.getRawParameterValue (idPrefix + Parameters::Ids::warble);
+    widthParam  = valueTreeState.getRawParameterValue (idPrefix + Parameters::Ids::width);
 
     startTimerHz (30);
 }

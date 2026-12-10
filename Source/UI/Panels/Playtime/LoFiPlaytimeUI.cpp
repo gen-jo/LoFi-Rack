@@ -936,14 +936,7 @@ baseTimeLine            (*buttons[BaseTimeMode],
     
 
     
-    addAndMakeVisible (yumLogo);
-    yumLogo.setStillImageAlpha (0.45f);
-    yumLogo.onClick = [&]()
-    {
-        if (onYumLogoClicked) onYumLogoClicked ();
-    };
-    addAndMakeVisible (pluginLogo);
-    pluginLogo.setManualData (YUM_LOAD_MANUAL_FROM_BINARY_DATA);
+    // LoFi Rack: header logos removed, the rack has its own header.
 
     bgImage = getBackgroundImage();
 
@@ -1126,20 +1119,7 @@ void UI::resized ()
     auto baseTimeLineArea { getScaledArea<int> ({(1028), (562), 33, 3}) };
     baseTimeLine.setBounds (baseTimeLineArea);
     
-    const auto yumlogoWidth { getWidth () *  (0.13f) };
-    const auto yumlogoHeight { yumlogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> yumlogoArea (getWidth () * (-0.022f),
-                               getHeight () *  (-0.035f),
-                                yumlogoWidth, yumlogoHeight);
-    yumLogo.setBounds (yumlogoArea);
-    
-    
-    const auto pluginLogoWidth { getWidth () *  (0.06f) };
-    const auto pluginLogoHeight { pluginLogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> pluginLogoArea (getWidth () * (0.93f),
-                               getHeight () *  (0.015f),
-                             pluginLogoWidth, pluginLogoHeight);
-    pluginLogo.setBounds (pluginLogoArea);
+    // LoFi Rack: header logos removed, the rack has its own header.
 
     const auto uiNamesFont { YumFonts::NaomisHand::Regular().withHeight(getHeight() * (50 / refH)) };
     const auto tapeDeckFont{ YumFonts::NaomisHand::Regular().withHeight(getHeight() * (60 / refH))};

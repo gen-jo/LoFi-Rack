@@ -3,16 +3,9 @@
 #include "FooterKnobVisualisation.h"
 #include "PitchDropoutDisplayComponent.h"
 #include "PitchDropoutLookAndFeel.h"
-#include "PitchDropoutManualLauncher.h"
-#include "PitchDropoutPresetAlertLookAndFeel.h"
-#include "PitchDropoutPresetMenu.h"
 
-#include "../DSP/PitchDropoutParameters.h"
-#include "../ProductConfig.h"
-#include "../PluginProcessor.h"
-
-#include "BinaryData.h"
-#include <yum_Logo/yum_Logo.h>
+// LoFi Rack: preset menu, manual launcher and logos removed; the rack has its own header.
+#include "../../../DSP/PitchDropout/PitchDropoutParameters.h"
 
 #include <cmath>
 #include <algorithm>
@@ -232,44 +225,6 @@ private:
     juce::Justification justification { juce::Justification::centred };
 };
 
-class PresetNameOverlay final : public juce::Component,
-                                private juce::Timer
-{
-public:
-    explicit PresetNameOverlay (YumPresetMenu::Presets& presetsToUse)
-        : presets (presetsToUse)
-    {
-        setInterceptsMouseClicks (false, false);
-        startTimerHz (10);
-    }
-
-    void paint (juce::Graphics& graphics) override
-    {
-        auto text = presets.getDisplayedPresetText();
-
-        if (text == "PRESETS")
-            text = "Presets";
-
-        graphics.setColour (juce::Colour (0xff9c9c86));
-        graphics.setFont (Ui::getVcrFont (static_cast<float> (getHeight()) * 0.5f));
-        Ui::drawVcrText (graphics, text, getLocalBounds().toFloat(), juce::Justification::centred, false);
-    }
-
-private:
-    void timerCallback() override
-    {
-        const auto currentText = presets.getDisplayedPresetText();
-
-        if (currentText != lastText)
-        {
-            lastText = currentText;
-            repaint();
-        }
-    }
-
-    YumPresetMenu::Presets& presets;
-    juce::String lastText;
-};
 } // namespace
 
 class EditorComponent::Impl : private juce::MouseListener
@@ -279,16 +234,14 @@ public:
     using ComboAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
-    Impl (EditorComponent& ownerToUse, PluginProcessor& processorToUse)
+    Impl (EditorComponent& ownerToUse,
+          juce::AudioProcessorValueTreeState& stateToUse,
+          const juce::String& idPrefixToUse,
+          const PitchDropoutVisualisationData& visualisationData)
         : owner (ownerToUse),
-          processor (processorToUse),
-          presetStrip (processorToUse,
-                       ProductConfig::companyName(),
-                       ProductConfig::productName(),
-                       processorToUse.presetSessionState()),
-          presetNameOverlay (presetStrip),
-          display (processorToUse.valueTreeState(), processorToUse.visualisationData()),
-          logoButton ("LoFiLogo", juce::DrawableButton::ImageFitted),
+          state (stateToUse),
+          idPrefix (idPrefixToUse),
+          display (stateToUse, idPrefixToUse, visualisationData),
           amountValueEditor (amountSlider),
           chanceValueEditor (chanceSlider),
           noiseAmountVis (noiseAmountSlider),
@@ -307,25 +260,12 @@ public:
         // result and leaves the display-corner snapshot without its backing.
         backgroundImage = juce::ImageCache::getFromMemory (BinaryData::Background_2x_png,
                                                            BinaryData::Background_2x_pngSize);
-        presetBarStateImages[0] = juce::ImageCache::getFromMemory (BinaryData::Figma_Preset_Bar_Normal_png,
-                                                                   BinaryData::Figma_Preset_Bar_Normal_pngSize);
-        presetBarStateImages[1] = juce::ImageCache::getFromMemory (BinaryData::Figma_Preset_Bar_Hover_png,
-                                                                   BinaryData::Figma_Preset_Bar_Hover_pngSize);
-        presetBarStateImages[2] = juce::ImageCache::getFromMemory (BinaryData::Figma_Preset_Bar_Click_png,
-                                                                   BinaryData::Figma_Preset_Bar_Click_pngSize);
-        presetBarStateImages[0] = copyWithAlphaMask (presetBarStateImages[0], presetBarStateImages[1]);
         footerShineOverlay.setImage (juce::ImageCache::getFromMemory (BinaryData::Footer_Glass_Shine_png,
                                                                       BinaryData::Footer_Glass_Shine_pngSize),
                                      juce::RectanglePlacement::stretchToFit);
         footerShineOverlay.setInterceptsMouseClicks (false, false);
         noiseBorder = Ui::createDrawable (BinaryData::Noise_Border_svg, BinaryData::Noise_Border_svgSize);
         characterBorder = Ui::createDrawable (BinaryData::Character_Border_svg, BinaryData::Character_Border_svgSize);
-        presetBarStates[0] = Ui::createDrawable (BinaryData::Preset_Bar_Normal_svg, BinaryData::Preset_Bar_Normal_svgSize);
-        presetBarStates[1] = Ui::createDrawable (BinaryData::Preset_Bar_Over_svg, BinaryData::Preset_Bar_Over_svgSize);
-        presetBarStates[2] = Ui::createDrawable (BinaryData::Preset_Bar_Click_svg, BinaryData::Preset_Bar_Click_svgSize);
-
-        owner.addAndMakeVisible (presetAlertAnchor);
-        presetStrip.setAlertAssociatedComponent (&presetAlertAnchor);
 
         initialiseSliders();
         initialiseDiscreteFooterControls();
@@ -338,14 +278,10 @@ public:
         createAttachments();
         updateModeButtonsFromComboBox();
         owner.addAndMakeVisible (footerShineOverlay);
-        owner.addMouseListener (this, true);
     }
 
     ~Impl()
     {
-        owner.removeMouseListener (this);
-        presetStrip.setAlertAssociatedComponent (nullptr);
-
         if (triggerGestureActive && triggerParameter != nullptr)
             triggerParameter->endChangeGesture();
 
@@ -421,7 +357,6 @@ public:
 
     void resized()
     {
-        presetAlertAnchor.setBounds (owner.getLocalBounds());
         amountSlider.setBounds (scaledRect (43, 100, 165, 165));
         amountValueEditor.setBounds (scaledRect (84, 79, 84, 22));
         amountValueEditor.setStyle (Ui::getVcrFont (static_cast<float> (owner.getHeight()) * (20.0f / refHeight)),
@@ -459,22 +394,6 @@ public:
         warbleVis.setBounds (scaledLcdBounds (763.0f));
         pitchDepthVis.setBounds (scaledLcdBounds (904.0f));
 
-        presetStrip.setBounds (scaledRect (274, 8, 562, 35));
-        presetStrip.setPresetBrowserTop (scaledRect (0, 52, 1, 1).getY(), false);
-        layoutPresetArrows();
-        const auto presetBarWidth = juce::roundToInt (static_cast<float> (presetStrip.getWidth()) * (475.0f / 562.0f));
-        const auto presetButtonClearance = juce::roundToInt (static_cast<float> (presetStrip.getHeight()) * 1.4f);
-        presetNameOverlay.setBounds (presetButtonClearance,
-                                     0,
-                                     juce::jmax (0, presetBarWidth - presetButtonClearance * 2),
-                                     presetStrip.getHeight());
-        logoButton.setBounds (scaledRectF (947.0f, 10.708333f, 62.0f, 33.583332f).toNearestInt());
-        const auto yumLogoSlot = scaledRect (14, 9, 70, 33);
-        auto yumLogoBounds = yumLogoSlot;
-        const auto yumLogoHeight = juce::roundToInt (static_cast<float> (yumLogoSlot.getWidth()) * yumLogo.getAspectRatio());
-        yumLogoBounds.setHeight (juce::jmin (yumLogoSlot.getHeight(), yumLogoHeight));
-        yumLogoBounds.setCentre (yumLogoSlot.getCentre());
-        yumLogo.setBounds (yumLogoBounds);
         footerShineOverlay.setBounds (scaledRect (0, 383, 1046, 96));
         layoutReactiveNames (modeArea);
         updateDisplayBackgroundSnapshot();
@@ -483,22 +402,6 @@ public:
     }
 
 private:
-    void mouseDown (const juce::MouseEvent& event) override
-    {
-        const auto ownerEvent = event.getEventRelativeTo (&owner);
-        const auto headerBottom = scaledRect (0, 0, 1, 52).getBottom();
-
-        if (ownerEvent.y >= headerBottom)
-            return;
-
-        const auto* eventComponent = event.eventComponent;
-        if (eventComponent == &presetStrip
-            || (eventComponent != nullptr && presetStrip.isParentOf (eventComponent)))
-            return;
-
-        presetStrip.showPresetBrowser (false);
-    }
-
     void layoutAmountModifierPanel (const juce::Rectangle<int>& mainUiArea)
     {
         if (mixValueDisplay == nullptr)
@@ -881,39 +784,6 @@ private:
 
     void initialiseButtons()
     {
-        owner.addAndMakeVisible (presetStrip);
-        presetStrip.setBrowserParent (&owner);
-        presetStrip.setTextColour (juce::Colour (0xff9c9c86));
-        presetStrip.onDrawBackground = [this] (juce::Graphics& graphics,
-                                               juce::Rectangle<int> area,
-                                               bool isMouseOver,
-                                               bool isMenuOpen)
-        {
-            const auto stateIndex = isMenuOpen ? 2 : isMouseOver ? 1 : 0;
-            auto barArea = area.toFloat();
-            barArea.setWidth (barArea.getWidth() * (475.0f / 562.0f));
-
-            const auto& stateImage = presetBarStateImages[static_cast<std::size_t> (stateIndex)];
-
-            if (stateImage.isValid())
-                graphics.drawImage (stateImage, barArea, juce::RectanglePlacement::stretchToFit);
-        };
-        presetStrip.onConfigureFont = [] (juce::Graphics& graphics, bool, bool)
-        {
-            graphics.setColour (juce::Colours::transparentBlack);
-        };
-
-        YumPresetMenu::PresetArrowImagesInitializer arrowImages;
-        arrowImages.prevNormal = Ui::createDrawable (BinaryData::Preset_Back_Normal_svg, BinaryData::Preset_Back_Normal_svgSize);
-        arrowImages.prevHover = Ui::createDrawable (BinaryData::Preset_Back_Over_svg, BinaryData::Preset_Back_Over_svgSize);
-        arrowImages.prevClick = Ui::createDrawable (BinaryData::Preset_Back_Click_svg, BinaryData::Preset_Back_Click_svgSize);
-        arrowImages.nextNormal = Ui::createDrawable (BinaryData::Preset_Forward_Normal_svg, BinaryData::Preset_Forward_Normal_svgSize);
-        arrowImages.nextHover = Ui::createDrawable (BinaryData::Preset_Forward_Over_svg, BinaryData::Preset_Forward_Over_svgSize);
-        arrowImages.nextClick = Ui::createDrawable (BinaryData::Preset_Forward_Click_svg, BinaryData::Preset_Forward_Click_svgSize);
-        presetStrip.setArrowImages (arrowImages);
-
-        presetStrip.addAndMakeVisible (presetNameOverlay);
-
         owner.addAndMakeVisible (display);
 
         dropoutButton.setLookAndFeel (&dropoutButtonLookAndFeel);
@@ -924,47 +794,6 @@ private:
         };
         owner.addAndMakeVisible (dropoutButton);
 
-        const auto logoNormal = Ui::createDrawable (BinaryData::LofiSeries_Logo_Normal_svg,
-                                                     BinaryData::LofiSeries_Logo_Normal_svgSize);
-        const auto logoHover = Ui::createDrawable (BinaryData::LofiSeries_Logo_Over_svg,
-                                                    BinaryData::LofiSeries_Logo_Over_svgSize);
-        const auto logoClick = Ui::createDrawable (BinaryData::LofiSeries_Logo_Click_svg,
-                                                    BinaryData::LofiSeries_Logo_Click_svgSize);
-
-        logoButton.setImages (logoNormal.get(),
-                              logoHover.get(),
-                              logoClick.get(),
-                              nullptr,
-                              logoNormal.get(),
-                              logoHover.get(),
-                              logoClick.get(),
-                              nullptr);
-        logoButton.setEdgeIndent (0);
-        logoButton.setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        logoButton.setWantsKeyboardFocus (false);
-        logoButton.setTooltip ("Open Manual");
-        logoButton.onClick = [this]
-        {
-            const auto result = ManualLauncher::installAndOpen (ProductConfig::companyName(),
-                                                                ProductConfig::productName());
-
-            if (result.failed())
-            {
-                juce::NativeMessageBox::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
-                                                             "Manual",
-                                                             result.getErrorMessage(),
-                                                             &owner);
-            }
-        };
-        owner.addAndMakeVisible (logoButton);
-
-        yumLogo.setStillImageAlpha (0.75f);
-        yumLogo.onClick = [this]
-        {
-            if (owner.onYumLogoClicked != nullptr)
-                owner.onYumLogoClicked();
-        };
-        owner.addAndMakeVisible (yumLogo);
     }
 
     void initialiseKnobVisualisations()
@@ -1107,21 +936,21 @@ private:
 
     void createAttachments()
     {
-        auto& state = processor.valueTreeState();
+        const auto id = [this] (const char* key) { return idPrefix + key; };
 
-        amountAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::amount, amountSlider);
-        chanceAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::chance, chanceSlider);
-        widthAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::width, widthSlider);
-        noiseAmountAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::noiseAmount, noiseAmountSlider);
-        muffleAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::muffle, muffleSlider);
-        pitchAmountAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::pitchAmount, pitchAmountSlider);
-        warbleAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::warble, warbleSlider);
-        noiseFollowAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::noiseFollow, noiseFollowSlider);
-        mixAttachment = std::make_unique<SliderAttachment> (state, Parameters::Ids::mix, mixSlider);
-        noiseTypeAttachment = std::make_unique<ComboAttachment> (state, Parameters::Ids::noiseType, noiseTypeBox);
-        modeAttachment = std::make_unique<ComboAttachment> (state, Parameters::Ids::mode, modeComboBox);
+        amountAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::amount), amountSlider);
+        chanceAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::chance), chanceSlider);
+        widthAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::width), widthSlider);
+        noiseAmountAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::noiseAmount), noiseAmountSlider);
+        muffleAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::muffle), muffleSlider);
+        pitchAmountAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::pitchAmount), pitchAmountSlider);
+        warbleAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::warble), warbleSlider);
+        noiseFollowAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::noiseFollow), noiseFollowSlider);
+        mixAttachment = std::make_unique<SliderAttachment> (state, id (Parameters::Ids::mix), mixSlider);
+        noiseTypeAttachment = std::make_unique<ComboAttachment> (state, id (Parameters::Ids::noiseType), noiseTypeBox);
+        modeAttachment = std::make_unique<ComboAttachment> (state, id (Parameters::Ids::mode), modeComboBox);
 
-        triggerParameter = state.getParameter (Parameters::Ids::trigger);
+        triggerParameter = state.getParameter (id (Parameters::Ids::trigger));
     }
 
     void updateModeButtonsFromComboBox()
@@ -1183,19 +1012,6 @@ private:
         return modeArea;
     }
 
-    void layoutPresetStrip (const juce::Rectangle<int>& area)
-    {
-        auto headerArea = area;
-        headerArea = headerArea.removeFromTop (juce::roundToInt (static_cast<float> (area.getHeight()) * 0.137f));
-        const auto presetsHeight = juce::roundToInt (static_cast<float> (headerArea.getHeight()) * 0.65f);
-        const auto presetWidthReduction = juce::roundToInt (static_cast<float> (owner.getWidth()) * (80.0f / refWidth));
-        const auto presetsWidth = juce::jmax (1, juce::roundToInt (static_cast<float> (headerArea.getWidth()) * 0.6f) - presetWidthReduction);
-
-        juce::Rectangle<int> presetArea (presetsWidth, presetsHeight);
-        presetArea.setCentre (headerArea.getCentre());
-        presetStrip.setBounds (presetArea);
-    }
-
     juce::Rectangle<int> scaledLcdBounds (float logicalX) const
     {
         constexpr float effectLeft = 11.0f;
@@ -1206,38 +1022,6 @@ private:
                             392.0f - effectTop,
                             effectWidth,
                             totalHeight).toNearestInt();
-    }
-
-    void layoutPresetArrows()
-    {
-        std::vector<juce::Component*> arrows;
-
-        for (auto* child : presetStrip.getChildren())
-        {
-            if (dynamic_cast<YumPresetMenu::ArrowButton*> (child) != nullptr
-                && child->isVisible()
-                && ! child->getBounds().isEmpty())
-                arrows.push_back (child);
-        }
-
-        std::sort (arrows.begin(), arrows.end(), [] (const auto* lhs, const auto* rhs)
-        {
-            return lhs->getX() < rhs->getX();
-        });
-
-        if (arrows.size() < 2)
-            return;
-
-        const auto scaleX = static_cast<float> (presetStrip.getWidth()) / 562.0f;
-        const auto buttonWidth = juce::roundToInt (35.0f * scaleX);
-        arrows[arrows.size() - 2]->setBounds (juce::roundToInt (489.0f * scaleX),
-                                              0,
-                                              buttonWidth,
-                                              presetStrip.getHeight());
-        arrows.back()->setBounds (juce::roundToInt (527.0f * scaleX),
-                                  0,
-                                  buttonWidth,
-                                  presetStrip.getHeight());
     }
 
     void layoutReactiveNames (const juce::Rectangle<int>& modeArea)
@@ -1284,13 +1068,9 @@ private:
     }
 
     EditorComponent& owner;
-    PluginProcessor& processor;
-    Ui::PresetAlertAnchor presetAlertAnchor;
-    PresetMenu presetStrip;
-    PresetNameOverlay presetNameOverlay;
+    juce::AudioProcessorValueTreeState& state;
+    juce::String idPrefix;
     VisualisationDisplayComponent display;
-    juce::DrawableButton logoButton;
-    YumLogo yumLogo;
 
     Ui::ContinuousParameterSlider amountSlider;
     Ui::ContinuousParameterSlider chanceSlider;
@@ -1361,11 +1141,9 @@ private:
     juce::Rectangle<int> characterPanelBounds;
     juce::Rectangle<int> displayArea;
     juce::Image backgroundImage;
-    std::array<juce::Image, 3> presetBarStateImages;
     juce::ImageComponent footerShineOverlay;
     std::unique_ptr<juce::Drawable> noiseBorder;
     std::unique_ptr<juce::Drawable> characterBorder;
-    std::array<std::unique_ptr<juce::Drawable>, 3> presetBarStates;
 };
 
 int EditorComponent::defaultWidth() noexcept
@@ -1403,8 +1181,10 @@ float EditorComponent::aspectRatio() noexcept
     return refWidth / refHeight;
 }
 
-EditorComponent::EditorComponent (PluginProcessor& processor)
-    : impl (std::make_unique<Impl> (*this, processor))
+EditorComponent::EditorComponent (juce::AudioProcessorValueTreeState& state,
+                                  const juce::String& idPrefix,
+                                  const PitchDropoutVisualisationData& visualisationData)
+    : impl (std::make_unique<Impl> (*this, state, idPrefix, visualisationData))
 {
 }
 

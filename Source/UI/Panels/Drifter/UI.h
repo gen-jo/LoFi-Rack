@@ -1,12 +1,12 @@
 #pragma once
 
 #include "LookAndFeels.h"
+#include "DrifterControls.h"
 #include "JuceHeader.h"
 
 namespace YumAudio
 {
 
-class LoFiDrifterEditor;
 namespace LoFiDrifter
 {
     class UI;
@@ -52,18 +52,18 @@ namespace LoFiDrifter
     class UI : public Component
     {
     public:
-        UI (LoFiDrifterEditor& editor);
+        UI (DrifterControls& controls); // LoFi Rack: controls instead of the RNBO editor
         ~UI () override;
 
     private:
         friend class ModeUiNames;
-        LoFiDrifterEditor& editor;
+        DrifterControls& controls;
 
         Background background;
 
-        Array<YummyRNBO::ThreadSafeSlider*> sliders;
-        Array<YummyRNBO::SliderLabel*> sliderLabels;
-        Array<YummyRNBO::ComboBox*> lists;
+        Array<ThreadSafeSlider*> sliders;
+        Array<SliderLabel*> sliderLabels;
+        Array<ComboBox*> lists;
 
         WidthSliderLAF widthSliderLAF;
         HissSliderLAF hissSliderLAF;
@@ -80,9 +80,7 @@ namespace LoFiDrifter
 
         Oscilloscope::Display oscilloscopeDisplay;
 
-        YumPresetMenu::Presets& presets;
-        YumLogo& yumLogo;
-        PluginLogo pluginLogo;
+        // LoFi Rack: preset menu and logos removed, the rack has its own header.
         
         void resized () override;
         void paint (Graphics& g) override;

@@ -298,21 +298,7 @@ private:
     ButtonReactiveUIElement feedbackLine;
     ButtonReactiveUIElement baseTimeLine;
     
-    YumLogo yumLogo;
-    PluginLogo pluginLogo
-    {
-        Drawable::createFromImageData (BinaryData::Lofi_Normal_svg,
-                                       BinaryData::Lofi_Normal_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_Hover_svg,
-                                       BinaryData::Lofi_Hover_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_Click_svg,
-                                       BinaryData::Lofi_Click_svgSize),
-        YumAudio::PluginNotifications::Config {
-            "lofi-playtime",
-            ProjectInfo::companyName,
-            1.7f, 1.0f
-        }
-    };
+    // LoFi Rack: header logos removed, the rack has its own header.
     
     void handleBaseTimeModeChange ();
     

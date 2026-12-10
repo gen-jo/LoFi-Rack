@@ -1017,14 +1017,7 @@ timeModeButtonLAF (
     setWarbleTimeMode  (buttons[WarbleSpeedType]->getToggleState());
     setFlutterTimeMode (buttons[FlutterSpeedType]->getToggleState());
 
-    addAndMakeVisible (yumLogo);
-    yumLogo.setStillImageAlpha (0.45f);
-    yumLogo.onClick = [&]()
-    {
-        if (onYumLogoClicked) onYumLogoClicked ();
-    };
-    addAndMakeVisible (pluginLogo);
-    pluginLogo.setManualData (YUM_LOAD_MANUAL_FROM_BINARY_DATA);
+    // LoFi Rack: header logos removed, the rack has its own header.
     
     bgImage = getBackgroundImage();
 
@@ -1167,20 +1160,7 @@ void UI::resized ()
     sliderLabels [Volume]->setBounds          (getScaledArea<int>({1201, 597, 98, 34}).translated (-toneControlSection.getX(), -toneControlSection.getY()));
 
 
-    const auto yumlogoWidth { getWidth () *  (0.11f) };
-    const auto yumlogoHeight { yumlogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> yumlogoArea (getWidth () * (-0.01f),
-                               getHeight () *  (-0.035f),
-                                yumlogoWidth, yumlogoHeight);
-    yumLogo.setBounds (yumlogoArea);
-    
-    
-    const auto pluginLogoWidth { getWidth () *  (0.053f) };
-    const auto pluginLogoHeight { pluginLogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> pluginLogoArea (getWidth () * (0.935f),
-                               getHeight () *  (0.015f),
-                             pluginLogoWidth, pluginLogoHeight);
-    pluginLogo.setBounds (pluginLogoArea);
+    // LoFi Rack: header logos removed, the rack has its own header.
 //    
 
     float fontMultiplier = 1.0f;

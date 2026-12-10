@@ -315,21 +315,7 @@ private:
     SliderReactiveUIElement muffleIcon;
     SliderReactiveUIElement dustIcon;
     
-    YumLogo yumLogo;
-    PluginLogo pluginLogo
-    {
-        Drawable::createFromImageData (BinaryData::Lofi_TS_Normal_svg,
-                                       BinaryData::Lofi_TS_Normal_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_TS_Hover_svg,
-                                       BinaryData::Lofi_TS_Hover_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_TS_Click_svg,
-                                       BinaryData::Lofi_TS_Click_svgSize),
-        YumAudio::PluginNotifications::Config {
-            "lofi-tapestop",
-            ProjectInfo::companyName,
-            1.7f, 1.0f
-        }
-    };
+    // LoFi Rack: header logos removed, the rack has its own header.
 
     UnitsOverlay unitsOverlay;
     void handleBaseTimeModeChange ();

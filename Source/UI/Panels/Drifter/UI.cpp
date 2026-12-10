@@ -1,8 +1,6 @@
 #include "UI.h"
 
-#include "../PluginEditor.h"
-#include "../PluginProcessor.h"
-#include "../ParameterEnum.generated.h"
+#include "ParameterEnum.generated.h"
 #include "Fonts.h"
 
 using namespace YumAudio;
@@ -87,41 +85,24 @@ void ModeUiNames::resized ()
 
 //==============================================================================
 //==============================================================================
-#define PROCPTR static_cast<LoFiDrifterProcessor*> (&editor.getProcessor())
-
-UI::UI (LoFiDrifterEditor& e)
+UI::UI (DrifterControls& c)
 :
-editor (e),
-rippleKnobLAF  (LOAD_SVG(BinaryData::Ripple_color_svg), *editor.getSliders () [drifter_ripple]),
-driftKnobLAF   (LOAD_SVG(BinaryData::Drift_color_svg), *editor.getSliders () [drifter_drift]),
-dropoutKnobLAF (LOAD_SVG(BinaryData::Dropout_color_svg), *editor.getSliders () [drifter_dropout]),
-oscilloscopeDisplay (PROCPTR->oscilloscopeProcessor),
-presets (*editor.getPresets ()),
-yumLogo (*editor.getYumLogo ()),
-pluginLogo (
-    LOAD_SVG (BinaryData::Logo_Normal_svg),
-    LOAD_SVG (BinaryData::Logo_Over_svg),
-    LOAD_SVG (BinaryData::Logo_Click_svg),
-    { 
-        editor.getProcessor ().getFoodstamps().getProductId (), 
-        ProjectInfo::companyName, 
-        1.5f
-    }
-)
+controls (c),
+rippleKnobLAF  (LOAD_SVG(BinaryData::Ripple_color_svg), *controls.sliders [drifter_ripple]),
+driftKnobLAF   (LOAD_SVG(BinaryData::Drift_color_svg), *controls.sliders [drifter_drift]),
+dropoutKnobLAF (LOAD_SVG(BinaryData::Dropout_color_svg), *controls.sliders [drifter_dropout]),
+oscilloscopeDisplay (*controls.scope)
 {   
     setOpaque (true);
 
     addAndMakeVisible (background);
 
-    sliders = editor.getSliders ();
-    sliderLabels = editor.getSliderLabels ();
-    lists = editor.getComboBoxes ();
+    sliders = controls.sliders;
+    sliderLabels = controls.sliderLabels;
+    lists = controls.lists;
 
-    for (auto& el : editor.getUIElements ())
-    {
-        if(auto comp = el->getAs<Component>())
-            addAndMakeVisible (comp);
-    }
+    for (auto* comp : controls.uiElements)
+        addAndMakeVisible (comp);
 
     for (auto& l : sliderLabels)
     {
@@ -229,14 +210,8 @@ pluginLogo (
     uiNamesBlack.addComponent (sliders [drifter_hiss],        "HISS",    true, { sliderLabels [drifter_hiss]         });
     uiNamesBlack.addComponent (sliders [drifter_mix],         "MIX",     true, { sliderLabels [drifter_mix]          });
 
-    
-    addAndMakeVisible (presets);
-    presets.setMenuOpacity (0.0f);
-    presets.setTextColour (Colour(0xFF668795));
 
-    addAndMakeVisible (yumLogo);
-    addAndMakeVisible (pluginLogo);
-    pluginLogo.setManualData (YUM_LOAD_MANUAL_FROM_BINARY_DATA);
+    // LoFi Rack: preset menu and logos removed, the rack has its own header.
 
     {
         addAndMakeVisible (oscilloscopeDisplay);
@@ -255,11 +230,8 @@ pluginLogo (
 
 UI::~UI ()
 {
-    for (auto& el : editor.getUIElements ())
-    {
-        if(auto comp = el->getAs<Component>())
-            comp->setLookAndFeel (nullptr);
-    }
+    for (auto* comp : controls.uiElements)
+        comp->setLookAndFeel (nullptr);
 }
 
 void UI::paint (Graphics& g)
@@ -313,14 +285,7 @@ void UI::resized ()
     uiNamesBlack.positionCompText (sliders[drifter_hiss],        Rectangle<int>(579, 293, (45), 23).getCentre (), uiNamesFont);
     uiNamesBlack.positionCompText (sliders[drifter_mix],         Rectangle<int>(922, 47, (63), 23).getCentre (), uiNamesFont);
 
-    presets.setPresetsYPos ((41));
-    presets.setBounds (261, 5, (485), 30);
-
-    pluginLogo.setBounds (834, 13, 152, 15);
-
-    const auto yumLogoWidth = (120);
-    const auto yumLogoHeight = yumLogoWidth * yumLogo.getAspectRatio ();
-    yumLogo.setBounds ((-25), (-12), yumLogoWidth, yumLogoHeight);
+    // LoFi Rack: preset menu and logos removed.
 
     
     oscilloscopeDisplay.setBounds (555, 50, 354, 234);

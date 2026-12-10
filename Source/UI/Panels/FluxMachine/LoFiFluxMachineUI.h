@@ -374,21 +374,7 @@ private:
     
     Image bgImage;
 
-    YumLogo yumLogo;
-    PluginLogo pluginLogo
-    {
-        Drawable::createFromImageData (BinaryData::Lofi_Series_Normal_svg,
-                                       BinaryData::Lofi_Series_Normal_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_Series_Hover_svg,
-                                       BinaryData::Lofi_Series_Hover_svgSize),
-        Drawable::createFromImageData (BinaryData::Lofi_Series_Click_svg,
-                                       BinaryData::Lofi_Series_Click_svgSize),
-        YumAudio::PluginNotifications::Config {
-            "lofi-fluxmachine",
-            ProjectInfo::companyName,
-            1.7f, 1.0f
-        }
-    };
+    // LoFi Rack: header logos removed, the rack has its own header.
     
 
     void paint (Graphics& g) override;

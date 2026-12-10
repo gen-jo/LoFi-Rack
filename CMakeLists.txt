@@ -374,6 +374,58 @@ endfunction()
 
 lofi_rack_add_dsp(PluginProduct)
 
+# ---- LoFi Rack UI ------------------------------------------------------------
+# The drawer shows each plugin's original panel (Source/UI/Panels, see Source/UI/SOURCE.md). Those panels
+# use these Yum Audio JUCE modules, at the same commits as the plugins.
+foreach(_yum_module yum_Helpers yum_ThreadSafeSlider yum_LAFs yum_Fonts yum_MouseReactiveUiNames)
+  if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Submodules/${_yum_module}/${_yum_module}.h")
+    message(FATAL_ERROR "Submodule ${_yum_module} is missing. Run: git submodule update --init --recursive")
+  endif()
+  juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/Submodules/${_yum_module}")
+endforeach()
+
+# Copied (Source/UI/SOURCE.md): needs a small fix for JUCE 8.
+juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/Source/UI/Vendor/yum_Oscilloscope")
+
+# One binary-data namespace per panel: the plugins use the same asset file names.
+set(LOFI_PANEL_BINARY_DATA)
+foreach(_panel Playtime FluxMachine Tapestop Drifter PitchDropout)
+  file(GLOB_RECURSE _panel_assets CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Panels/${_panel}/*")
+  list(FILTER _panel_assets EXCLUDE REGEX "/\\.DS_Store$")
+  juce_add_binary_data(${_panel}BinaryData
+    NAMESPACE ${_panel}BinaryData
+    HEADER_NAME ${_panel}BinaryData.h
+    SOURCES ${_panel_assets}
+  )
+  list(APPEND LOFI_PANEL_BINARY_DATA ${_panel}BinaryData)
+endforeach()
+
+file(GLOB_RECURSE _rack_assets CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Rack/*")
+list(FILTER _rack_assets EXCLUDE REGEX "/\\.DS_Store$")
+if(_rack_assets)
+  juce_add_binary_data(RackBinaryData NAMESPACE RackBinaryData HEADER_NAME RackBinaryData.h SOURCES ${_rack_assets})
+  list(APPEND LOFI_PANEL_BINARY_DATA RackBinaryData)
+endif()
+
+# The copied panel .cpp files are compiled through the *PanelSources.cpp wrappers, which map
+# BinaryData to the panel's own namespace. Every other .cpp under Source/UI is compiled directly.
+file(GLOB_RECURSE LOFI_RACK_UI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/UI/*.cpp")
+list(FILTER LOFI_RACK_UI_SOURCES EXCLUDE REGEX "/Source/UI/Vendor/yum_Oscilloscope/")
+list(FILTER LOFI_RACK_UI_SOURCES EXCLUDE REGEX "/Source/UI/Panels/[^/]+/(LoFi[A-Za-z]+UI|UI|LookAndFeels|FooterKnobVisualisation|PitchDropout(LookAndFeel|VisualisationModel|DisplayComponent|EditorComponent))\\.cpp$")
+
+function(lofi_rack_add_ui target_name)
+  target_sources(${target_name} PRIVATE ${LOFI_RACK_UI_SOURCES})
+  target_include_directories(${target_name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Source/UI/Vendor")
+  target_link_libraries(${target_name} PRIVATE
+    yum_Helpers yum_ThreadSafeSlider yum_LAFs yum_Fonts yum_Oscilloscope yum_MouseReactiveUiNames
+    ${LOFI_PANEL_BINARY_DATA}
+  )
+  # yum_Fonts only compiles the fonts that are switched on.
+  target_compile_definitions(${target_name} PRIVATE NAOMISHAND STRAWBERRY VCROSD FZMEMBOSSED BERGENTEXT BARLOW)
+endfunction()
+
+lofi_rack_add_ui(PluginProduct)
+
 target_compile_definitions(PluginProduct PRIVATE
   JUCE_VST3_CAN_REPLACE_VST2=0
   JUCE_WEB_BROWSER=0
@@ -427,6 +479,7 @@ if(BUILD_TESTING)
 
     target_sources(PluginProductTests PRIVATE ${PLUGIN_TEST_SOURCES})
     lofi_rack_add_dsp(PluginProductTests)
+    lofi_rack_add_ui(PluginProductTests)
 
     target_compile_definitions(PluginProductTests PRIVATE
       LOFI_RACK_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Tests"

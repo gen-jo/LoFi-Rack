@@ -788,14 +788,7 @@ dustIcon          {
 
 
 
-    addAndMakeVisible (yumLogo);
-    yumLogo.setStillImageAlpha (0.85f);
-    yumLogo.onClick = [&]()
-    {
-        if (onYumLogoClicked) onYumLogoClicked ();
-    };
-    addAndMakeVisible (pluginLogo);
-    pluginLogo.setManualData (YUM_LOAD_MANUAL_FROM_BINARY_DATA);
+    // LoFi Rack: header logos removed, the rack has its own header.
 
 
     playStateElement.onPlayStateChanged = [&](bool playing)
@@ -905,8 +898,6 @@ void UI::paint(Graphics& g)
 void UI::resized ()
 {
     const auto area { getLocalBounds() };
-    pluginLogo.setNotificationsWidthRatio ((1.7f));
-    pluginLogo.setNotificationBubbleHeightRatio ((1.0f));
 
     topMenuLineArea = getScaledArea<float> ({0, 68, (float)refW, 2});
     tapeReels.setBounds (getScaledArea<int> ({9, 74, 531, 230}));
@@ -1024,20 +1015,7 @@ void UI::resized ()
         }
     });
 
-    const auto yumlogoWidth { getWidth () *   (0.13f) };
-    const auto yumlogoHeight { yumlogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> yumlogoArea (getWidth () *  (0.014f),
-                               getHeight () *   (-0.044f),
-                                yumlogoWidth, yumlogoHeight);
-    yumLogo.setBounds (yumlogoArea);
-
-
-    const auto pluginLogoWidth { getWidth () *   (0.07f) };
-    const auto pluginLogoHeight { pluginLogoWidth * yumLogo.getAspectRatio() };
-    Rectangle<int> pluginLogoArea (getWidth () *  (0.90f),
-                               getHeight () *  (0.007f),
-                             pluginLogoWidth, pluginLogoHeight);
-    pluginLogo.setBounds (pluginLogoArea);
+    // LoFi Rack: header logos removed, the rack has its own header.
 
     uiNames.setBounds (area);
     const auto naomisHand { YumFonts::NaomisHand::Regular() };

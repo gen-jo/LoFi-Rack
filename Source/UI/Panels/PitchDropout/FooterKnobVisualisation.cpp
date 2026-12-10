@@ -1,7 +1,7 @@
 #include "FooterKnobVisualisation.h"
 #include "PitchDropoutLookAndFeel.h"
 
-#include "BinaryData.h"
+// LoFi Rack: binary data comes from the panel wrapper (<Panel>Panel.cpp).
 
 #include <cmath>
 

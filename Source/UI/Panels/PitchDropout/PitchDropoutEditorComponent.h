@@ -5,14 +5,17 @@
 #include <memory>
 #include <functional>
 
-class PluginProcessor;
-
 namespace BA::PitchDropout
 {
+class PitchDropoutVisualisationData;
+
 class EditorComponent final : public juce::Component
 {
 public:
-    explicit EditorComponent (PluginProcessor& processor);
+    // LoFi Rack: state, ID prefix and visualisation data instead of the plugin processor.
+    EditorComponent (juce::AudioProcessorValueTreeState& state,
+                     const juce::String& idPrefix,
+                     const PitchDropoutVisualisationData& visualisationData);
     ~EditorComponent() override;
 
     static int defaultWidth() noexcept;
@@ -22,8 +25,6 @@ public:
     static int maximumWidth() noexcept;
     static int maximumHeight() noexcept;
     static float aspectRatio() noexcept;
-
-    std::function<void()> onYumLogoClicked;
 
     void paint (juce::Graphics& graphics) override;
     void resized() override;

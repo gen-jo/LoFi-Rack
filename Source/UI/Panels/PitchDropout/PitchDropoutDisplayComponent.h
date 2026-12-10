@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../DSP/PitchDropoutVisualisationData.h"
+#include "../../../DSP/PitchDropout/PitchDropoutVisualisationData.h"
 #include "PitchDropoutVisualisationModel.h"
 
 #include <JuceHeader.h>
@@ -11,7 +11,9 @@ class VisualisationDisplayComponent final : public juce::Component,
                                             private juce::Timer
 {
 public:
+    // LoFi Rack: idPrefix is put in front of each parameter ID (the rack's "pd_").
     VisualisationDisplayComponent (juce::AudioProcessorValueTreeState& valueTreeState,
+                                   const juce::String& idPrefix,
                                    const PitchDropoutVisualisationData& visualisationDataToUse);
     ~VisualisationDisplayComponent() override;
 
