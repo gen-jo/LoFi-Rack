@@ -1,0 +1,9 @@
+Build/
+build/
+Out/
+.DS_Store
+compile_commands.json
+.cache/
+.vscode/.vscode-debug-target.app
+.vscode/.vscode-debug-target.exe
+Submodules/BA_ProductConfigEditor/*.vsix

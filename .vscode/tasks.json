@@ -1,0 +1,139 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Standalone / Build Debug",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=build-debug --selection=standalone --prepare-debug-launch",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Standalone / Build Release",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=build-release --selection=standalone --prepare-debug-launch",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Plugin / Build Debug",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=build-debug --selection=plugin --daw=\"${input:pickDawSelection}\" --prepare-debug-launch",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Plugin / Build Release",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=build-release --selection=plugin --daw=\"${input:pickDawSelection}\" --prepare-debug-launch",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Ship / Build Installer",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=build-installer --selection=desktop",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "Ship / Distribute",
+            "type": "shell",
+            "command": "./Scripts/VSCodeTaskRouter.sh --action=distribute --selection=desktop",
+            "options": {
+                "env": {
+                    "MB_PRODUCT_ID": "${input:moonbaseProductId}",
+                    "AL_CREATOR_ID": "${input:moonbaseCreatorId}"
+                }
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false,
+                "clear": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "pickDawSelection",
+            "type": "pickString",
+            "description": "Select DAW for plugin debug launch target",
+            "options": [
+                "REAPER",
+                "Logic Pro",
+                "Ableton Live 11 Suite",
+                "Bitwig Studio",
+                "FL Studio 2024",
+                "Cubase 14",
+                "Cubase 15",
+                "Studio One 7",
+                "Pro Tools Developer",
+                "pluginval",
+                "PluginDoctor"
+            ]
+        },
+        {
+            "id": "moonbaseProductId",
+            "type": "promptString",
+            "description": "Moonbase product id for shipping",
+            "default": "product-name"
+        },
+        {
+            "id": "moonbaseCreatorId",
+            "type": "promptString",
+            "description": "Moonbase creator id (optional)",
+            "default": "company-name"
+        }
+    ]
+}

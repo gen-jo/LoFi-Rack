@@ -1,0 +1,175 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "=== Standalone (macOS) ===",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/usr/bin/true",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "(macOS) Standalone - Build Debug",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "Standalone / Build Debug",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.app",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "(macOS) Standalone - Build Release",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "Standalone / Build Release",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.app",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "=== Plugin (macOS) ===",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/usr/bin/true",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "(macOS) Plugin - Build Debug",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "Plugin / Build Debug",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.app",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "(macOS) Plugin - Build Release",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "Plugin / Build Release",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.app",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "miDebuggerArgs": "--no-lldbinit"
+        },
+        {
+            "name": "=== Standalone | App (Windows) ===",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "C:/Windows/System32/cmd.exe",
+            "args": ["/c", "exit", "0"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": []
+        },
+        {
+            "name": "(Win) Standalone | App - Build Debug",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "preLaunchTask": "Standalone / Build Debug",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false
+        },
+        {
+            "name": "(Win) Standalone | App - Build Release",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "preLaunchTask": "Standalone / Build Release",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false
+        },
+        {
+            "name": "=== Plugin (Windows) ===",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "C:/Windows/System32/cmd.exe",
+            "args": ["/c", "exit", "0"],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": []
+        },
+        {
+            "name": "(Win) Plugin - Build Debug",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "preLaunchTask": "Plugin / Build Debug",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false
+        },
+        {
+            "name": "(Win) Plugin - Build Release",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "preLaunchTask": "Plugin / Build Release",
+            "program": "${workspaceFolder}/.vscode/.vscode-debug-target.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false
+        },
+        {
+            "name": "=== Ship Desktop ===",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "echo Use one of the Ship entries below"
+        },
+        {
+            "name": "Build Installer",
+            "type": "node-terminal",
+            "request": "launch",
+            "preLaunchTask": "Ship / Build Installer",
+            "command": "echo Ship build installer task completed"
+        },
+        {
+            "name": "Distribute",
+            "type": "node-terminal",
+            "request": "launch",
+            "preLaunchTask": "Ship / Distribute",
+            "command": "echo Ship distribute task completed"
+        }
+    ]
+}

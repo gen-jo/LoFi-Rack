@@ -1,0 +1,15 @@
+{
+  "productName": "ProductName",
+  "companyName": "CompanyName",
+  "versionNumber": "0.0.1",
+  "juceRepository": "juce-framework/JUCE",
+  "juceRef": "8.0.12",
+  "appleDevelopmentTeam": "",
+  "auMainType": "kAudioUnitType_Effect",
+  "vst3Categories": [
+    "Fx"
+  ],
+  "aaxCategories": [
+    "AAX_ePlugInCategory_Effect"
+  ]
+}

@@ -1,0 +1,12 @@
+[submodule "Submodules/BA_PluginScripts"]
+	path = Submodules/BA_PluginScripts
+	url = https://github.com/Benedikt-Adams/BA_PluginScripts
+[submodule "Submodules/BA_StandaloneTransport"]
+	path = Submodules/BA_StandaloneTransport
+	url = https://github.com/Benedikt-Adams/BA_StandaloneTransport
+[submodule "Submodules/BA_AudioFilePlayer"]
+	path = Submodules/BA_AudioFilePlayer
+	url = https://github.com/Benedikt-Adams/BA_AudioFilePlayer
+[submodule "Submodules/BA_ProductConfigEditor"]
+	path = Submodules/BA_ProductConfigEditor
+	url = https://github.com/Benedikt-Adams/BA_ProductConfigEditor
