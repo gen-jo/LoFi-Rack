@@ -28,7 +28,7 @@ private:
                        const ProcessContext& context,
                        const std::vector<float>& values) noexcept override;
 
-    void processChunk (juce::AudioBuffer<float>& buffer, int startSample, int numSamples) noexcept;
+    void processChunk (juce::AudioBuffer<float>& buffer, int startSample, int numSamples, const ProcessContext& context) noexcept;
     void sendTransport (const ProcessContext& context) noexcept;
 
     std::unique_ptr<RNBO::CoreObject> rnbo;

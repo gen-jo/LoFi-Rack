@@ -2,6 +2,7 @@
 
 #include "../PitchDropout/PitchDropoutEngine.h"
 #include "../PitchDropout/PitchDropoutTransport.h"
+#include "../PitchDropout/PitchDropoutVisualisationData.h"
 #include "../PitchDropout/TapeWarble.h"
 #include "../Rack/LofiModule.h"
 
@@ -20,6 +21,9 @@ public:
     /** The PD2 parameters with the ranges and defaults of the PD2 plugin. */
     static std::vector<ParameterSpec> createParameterSpecs();
 
+    /** Dropout depth history for the PD2 display (lock-free, read on the message thread). */
+    const BA::PitchDropout::PitchDropoutVisualisationData& getVisualisationData() const noexcept { return visualisationData; }
+
 private:
     void processBlock (juce::AudioBuffer<float>& buffer,
                        const ProcessContext& context,
@@ -30,6 +34,7 @@ private:
     BA::PitchDropout::PitchDropoutEngine engine;
     BA::PitchDropout::TapeWarble tapeWarble;
     BA::PitchDropout::TransportTickProvider transportTickProvider;
+    BA::PitchDropout::PitchDropoutVisualisationData visualisationData;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PitchDropoutModule)
 };

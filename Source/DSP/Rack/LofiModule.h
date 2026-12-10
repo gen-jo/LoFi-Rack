@@ -22,6 +22,22 @@ struct ProcessContext
 };
 
 /**
+    Receives the display signals of a module (gen~ / RNBO extra outputs, PD2's visual signal),
+    for the scopes in the UI.
+*/
+class VisualSink
+{
+public:
+    virtual ~VisualSink() = default;
+
+    /** Message thread. */
+    virtual void prepare (double sampleRate, int maximumBlockSize) = 0;
+
+    /** Audio thread. Must not block or allocate. */
+    virtual void push (const float* const* signals, int numSignals, int numSamples, const ProcessContext& context) noexcept = 0;
+};
+
+/**
     One effect of the rack.
 
     The host parameter values are never changed by the rack. Before each block the module
@@ -55,6 +71,10 @@ public:
     /** The values that were sent to the DSP in the last block (for tests and the UI). */
     const std::vector<float>& getEffectiveValues() const noexcept { return effectiveValues; }
 
+    /** Message thread, before prepare(). The sink must outlive the module's processing. */
+    void setVisualSink (VisualSink* sink) noexcept { visualSink = sink; }
+    VisualSink* getVisualSink() const noexcept { return visualSink; }
+
     /** Peak of the last processed block, for the UI. */
     float getOutputPeak() const noexcept { return outputPeak.load (std::memory_order_relaxed); }
 
@@ -65,6 +85,12 @@ protected:
 
     /** Replaces the parameter list. Only for use in a derived constructor. */
     void setParameterSpecs (std::vector<ParameterSpec> specs);
+
+    /** Message thread (prepare). Allocates the float copies of the display signals. */
+    void prepareVisualSignals (int numSignals, int maximumBlockSize);
+
+    /** Audio thread. Sends display signals (in double) to the sink, if there is one. */
+    void pushVisualSignals (const double* const* signals, int numSignals, int numSamples, const ProcessContext& context) noexcept;
 
 private:
     void computeEffectiveValues (const ProcessContext& context) noexcept;
@@ -82,6 +108,10 @@ private:
     std::vector<ResolvedTarget> ageIndices;
     std::vector<ResolvedTarget> magnitudeIndices;
     std::atomic<float> outputPeak { 0.0f };
+
+    VisualSink* visualSink = nullptr;
+    std::vector<std::vector<float>> visualStorage;
+    std::vector<const float*> visualPointers;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LofiModule)
 };

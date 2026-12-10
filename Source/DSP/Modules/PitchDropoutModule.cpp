@@ -100,6 +100,7 @@ void PitchDropoutModule::prepare (const double sampleRate, const int maximumBloc
     engine.prepare (sampleRate);
     tapeWarble.prepare (sampleRate);
     transportTickProvider.prepare (sampleRate);
+    visualisationData.prepare();
 }
 
 void PitchDropoutModule::reset()
@@ -107,6 +108,7 @@ void PitchDropoutModule::reset()
     engine.reset();
     tapeWarble.reset();
     transportTickProvider.reset();
+    visualisationData.reset();
 }
 
 BA::PitchDropout::Parameters::Values PitchDropoutModule::toEngineValues (const std::vector<float>& values) const noexcept
@@ -154,6 +156,8 @@ void PitchDropoutModule::processBlock (juce::AudioBuffer<float>& buffer,
     parameters.warble *= mixNorm;
     parameters.pitchAmount *= mixNorm;
 
+    visualisationData.beginBlock();
+
     for (auto sample = 0; sample < numSamples; ++sample)
     {
         const auto tick = tickBlock.tickAtSample (sample);
@@ -174,6 +178,10 @@ void PitchDropoutModule::processBlock (juce::AudioBuffer<float>& buffer,
 
         if (rightChannel != nullptr)
             rightChannel[sample] = finalRight;
+
+        visualisationData.pushSample (output.visualLeft, rightChannel != nullptr ? output.visualRight : output.visualLeft);
     }
+
+    visualisationData.endBlock();
 }
 } // namespace LofiRack

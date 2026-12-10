@@ -93,6 +93,8 @@ void DrifterModule::prepare (const double sampleRate, const int maximumBlockSize
     for (size_t i = 0; i < outputStorage.size(); ++i)
         outputPointers[i] = outputStorage[i].data();
 
+    prepareVisualSignals (juce::jmax (0, numRnboOutputs - 2), maximumChunk);
+
     lastSentValues.assign (rnboIndices.size(), notSent());
     lastBpm = -1.0;
     lastIsPlaying = -1;
@@ -149,10 +151,13 @@ void DrifterModule::processBlock (juce::AudioBuffer<float>& buffer,
     sendTransport (context);
 
     for (auto start = 0; start < buffer.getNumSamples(); start += maximumChunk)
-        processChunk (buffer, start, juce::jmin (maximumChunk, buffer.getNumSamples() - start));
+        processChunk (buffer, start, juce::jmin (maximumChunk, buffer.getNumSamples() - start), context);
 }
 
-void DrifterModule::processChunk (juce::AudioBuffer<float>& buffer, const int startSample, const int numSamples) noexcept
+void DrifterModule::processChunk (juce::AudioBuffer<float>& buffer,
+                                  const int startSample,
+                                  const int numSamples,
+                                  const ProcessContext& context) noexcept
 {
     const auto numChannels = buffer.getNumChannels();
 
@@ -173,6 +178,10 @@ void DrifterModule::processChunk (juce::AudioBuffer<float>& buffer, const int st
                    static_cast<RNBO::SampleValue* const*> (outputPointers.data()),
                    static_cast<RNBO::Index> (numRnboOutputs),
                    static_cast<RNBO::Index> (numSamples));
+
+    // Outputs after the stereo pair drive the plugin's display.
+    if (numRnboOutputs > 2)
+        pushVisualSignals (outputPointers.data() + 2, numRnboOutputs - 2, numSamples, context);
 
     for (auto channel = 0; channel < numChannels; ++channel)
     {

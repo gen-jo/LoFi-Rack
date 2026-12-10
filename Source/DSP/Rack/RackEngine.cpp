@@ -45,7 +45,12 @@ void RackEngine::bindParameters (juce::AudioProcessorValueTreeState& state)
 void RackEngine::prepare (const double sampleRate, const int maximumBlockSize, const int numChannels)
 {
     for (auto& module : modules)
+    {
         module->prepare (sampleRate, maximumBlockSize);
+
+        if (auto* sink = module->getVisualSink())
+            sink->prepare (sampleRate, maximumBlockSize);
+    }
 
     dryBuffer.setSize (juce::jmax (1, numChannels), juce::jmax (1, maximumBlockSize), false, true, false);
     fadeStep = static_cast<float> (1.0 / juce::jmax (1.0, powerFadeSeconds * sampleRate));

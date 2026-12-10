@@ -29,7 +29,7 @@ private:
 
     void createState (double sampleRate, int blockSize);
     void destroyState() noexcept;
-    void processChunk (juce::AudioBuffer<float>& buffer, int startSample, int numSamples) noexcept;
+    void processChunk (juce::AudioBuffer<float>& buffer, int startSample, int numSamples, const ProcessContext& context) noexcept;
 
     const Gen::ExportApi& api;
     void* state = nullptr;

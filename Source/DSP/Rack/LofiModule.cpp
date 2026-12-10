@@ -89,4 +89,35 @@ void LofiModule::process (juce::AudioBuffer<float>& buffer, const ProcessContext
 
     outputPeak.store (peak, std::memory_order_relaxed);
 }
+void LofiModule::prepareVisualSignals (const int numSignals, const int maximumBlockSize)
+{
+    visualStorage.assign (static_cast<size_t> (juce::jmax (0, numSignals)),
+                          std::vector<float> (static_cast<size_t> (juce::jmax (1, maximumBlockSize)), 0.0f));
+    visualPointers.resize (visualStorage.size());
+
+    for (size_t i = 0; i < visualStorage.size(); ++i)
+        visualPointers[i] = visualStorage[i].data();
+}
+
+void LofiModule::pushVisualSignals (const double* const* signals,
+                                    const int numSignals,
+                                    const int numSamples,
+                                    const ProcessContext& context) noexcept
+{
+    if (visualSink == nullptr || numSignals <= 0 || visualStorage.empty())
+        return;
+
+    const auto count = juce::jmin (numSignals, static_cast<int> (visualStorage.size()));
+    const auto length = juce::jmin (numSamples, static_cast<int> (visualStorage.front().size()));
+
+    for (auto signal = 0; signal < count; ++signal)
+    {
+        auto* destination = visualStorage[static_cast<size_t> (signal)].data();
+
+        for (auto sample = 0; sample < length; ++sample)
+            destination[sample] = static_cast<float> (signals[signal][sample]);
+    }
+
+    visualSink->push (visualPointers.data(), count, length, context);
+}
 } // namespace LofiRack

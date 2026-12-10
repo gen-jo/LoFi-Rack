@@ -96,6 +96,7 @@ void GenModule::prepare (const double sampleRate, const int maximumBlockSize)
 
     allocate (inputStorage, inputPointers, numGenInputs);
     allocate (outputStorage, outputPointers, numGenOutputs);
+    prepareVisualSignals (juce::jmax (0, numGenOutputs - 2), blockSize);
 
     lastSentValues.assign (genIndices.size(), notSent());
     lastBpm = -1.0f;
@@ -158,10 +159,13 @@ void GenModule::processBlock (juce::AudioBuffer<float>& buffer,
     }
 
     for (auto start = 0; start < buffer.getNumSamples(); start += maximumChunk)
-        processChunk (buffer, start, juce::jmin (maximumChunk, buffer.getNumSamples() - start));
+        processChunk (buffer, start, juce::jmin (maximumChunk, buffer.getNumSamples() - start), context);
 }
 
-void GenModule::processChunk (juce::AudioBuffer<float>& buffer, const int startSample, const int numSamples) noexcept
+void GenModule::processChunk (juce::AudioBuffer<float>& buffer,
+                              const int startSample,
+                              const int numSamples,
+                              const ProcessContext& context) noexcept
 {
     const auto numChannels = buffer.getNumChannels();
 
@@ -178,6 +182,10 @@ void GenModule::processChunk (juce::AudioBuffer<float>& buffer, const int startS
     }
 
     api.perform (state, inputPointers.data(), numGenInputs, outputPointers.data(), numGenOutputs, numSamples);
+
+    // Outputs after the stereo pair drive the plugin's display.
+    if (numGenOutputs > 2)
+        pushVisualSignals (outputPointers.data() + 2, numGenOutputs - 2, numSamples, context);
 
     for (auto channel = 0; channel < numChannels; ++channel)
     {
