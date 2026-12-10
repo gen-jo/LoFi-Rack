@@ -2,6 +2,8 @@
 
 #include <JuceHeader.h>
 
+#include "DSP/Rack/RackEngine.h"
+
 #if JucePlugin_Build_Standalone
 #include <BA_StandaloneTransport/BA_StandaloneTransport.h>
 #include <BA_AudioFilePlayer/BA_AudioFilePlayer.h>
@@ -49,6 +51,9 @@ public:
    #endif
 #endif
 
+    juce::AudioProcessorValueTreeState& parameters() noexcept { return valueTreeState; }
+    LofiRack::RackEngine& rack() noexcept { return rackEngine; }
+
 private:
 #if JucePlugin_Build_Standalone
     BA::StandaloneTransport::Controller standaloneTransport;
@@ -57,6 +62,9 @@ private:
     BA::AudioFilePlayer::Controller audioFilePlayer;
    #endif
 #endif
+
+    LofiRack::RackEngine rackEngine;
+    juce::AudioProcessorValueTreeState valueTreeState;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

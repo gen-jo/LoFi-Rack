@@ -74,7 +74,8 @@ public:
 
 PluginEditor::PluginEditor (PluginProcessor& processorToUse)
     : AudioProcessorEditor (&processorToUse),
-      pluginProcessor (processorToUse)
+      pluginProcessor (processorToUse),
+      parameterView (processorToUse)
 #if JucePlugin_Build_Standalone
     , standaloneTransportWindow (std::make_unique<StandaloneTransportWindow> (
           processorToUse.standaloneTransportController(),
@@ -87,6 +88,7 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
  #endif
 #endif
 {
+    addAndMakeVisible (parameterView);
     setResizable (true, true);
     setResizeLimits (minimumEditorWidth,
                      minimumEditorHeight,
@@ -139,6 +141,7 @@ void PluginEditor::paint (juce::Graphics& graphics)
 
 void PluginEditor::resized()
 {
+    parameterView.setBounds (getLocalBounds().reduced (8));
 }
 
 void PluginEditor::moved()
