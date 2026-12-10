@@ -25,9 +25,6 @@
 [submodule "Submodules/yum_ThreadSafeSlider"]
 	path = Submodules/yum_ThreadSafeSlider
 	url = https://github.com/Yum-Audio/yum_ThreadSafeSlider.git
-[submodule "Submodules/yum_Oscilloscope"]
-	path = Submodules/yum_Oscilloscope
-	url = https://github.com/Yum-Audio/yum_Oscilloscope.git
 [submodule "Submodules/yum_Helpers"]
 	path = Submodules/yum_Helpers
 	url = https://github.com/Yum-Audio/yum_Helpers.git
