@@ -1,0 +1,323 @@
+{
+  "parameters": [
+    {
+      "type": "ParameterTypeNumber",
+      "index": 0,
+      "name": "hiss",
+      "paramId": "drifter/hiss",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 50,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Hiss",
+      "unit": "%",
+      "order": 8,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 1,
+      "name": "rippleMode",
+      "paramId": "drifter/rippleMode",
+      "minimum": 0,
+      "maximum": 3,
+      "exponent": 1,
+      "steps": 4,
+      "initialValue": 0,
+      "isEnum": true,
+      "enumValues": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "displayName": "Ripple Mode",
+      "unit": "",
+      "order": 2,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "list",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 2,
+      "name": "mix",
+      "paramId": "drifter/mix",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 100,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Mix",
+      "unit": "%",
+      "order": 9,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 3,
+      "name": "rippleWidth",
+      "paramId": "drifter/rippleWidth",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 0,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Ripple Width",
+      "unit": "%",
+      "order": 1,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 4,
+      "name": "ripple",
+      "paramId": "drifter/ripple",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 50,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Ripple",
+      "unit": "%",
+      "order": 0,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 5,
+      "name": "dropoutMode",
+      "paramId": "drifter/dropoutMode",
+      "minimum": 0,
+      "maximum": 3,
+      "exponent": 1,
+      "steps": 4,
+      "initialValue": 0,
+      "isEnum": true,
+      "enumValues": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "displayName": "Dropout Mode",
+      "unit": "",
+      "order": 7,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "list",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 6,
+      "name": "dropout",
+      "paramId": "drifter/dropout",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 50,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Dropout",
+      "unit": "%",
+      "order": 6,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 7,
+      "name": "driftWidth",
+      "paramId": "drifter/driftWidth",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 0,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Drift Width",
+      "unit": "%",
+      "order": 4,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 8,
+      "name": "driftMode",
+      "paramId": "drifter/driftMode",
+      "minimum": 0,
+      "maximum": 3,
+      "exponent": 1,
+      "steps": 4,
+      "initialValue": 0,
+      "isEnum": true,
+      "enumValues": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "displayName": "Drift Mode",
+      "unit": "",
+      "order": 5,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "list",
+        "visible": true
+      }
+    },
+    {
+      "type": "ParameterTypeNumber",
+      "index": 9,
+      "name": "drift",
+      "paramId": "drifter/drift",
+      "minimum": 0,
+      "maximum": 100,
+      "exponent": 1,
+      "steps": 101,
+      "initialValue": 50,
+      "isEnum": false,
+      "enumValues": [],
+      "displayName": "Drift",
+      "unit": "%",
+      "order": 3,
+      "debug": false,
+      "visible": true,
+      "signalIndex": null,
+      "ioType": "IOTypeUndefined",
+      "meta": {
+        "uiType": "slider",
+        "visible": true
+      }
+    }
+  ],
+  "numParameters": 10,
+  "numSignalInParameters": 0,
+  "numSignalOutParameters": 0,
+  "numInputChannels": 2,
+  "numOutputChannels": 4,
+  "numMidiInputPorts": 1,
+  "numMidiOutputPorts": 0,
+  "transportUsed": true,
+  "externalDataRefs": [],
+  "patcherSerial": 0,
+  "inports": [],
+  "outports": [],
+  "inlets": [
+    {
+      "type": "signal",
+      "index": 1,
+      "tag": "in1",
+      "meta": ""
+    },
+    {
+      "type": "signal",
+      "index": 2,
+      "tag": "in2",
+      "meta": ""
+    },
+    {
+      "type": "midi"
+    }
+  ],
+  "outlets": [
+    {
+      "type": "signal",
+      "index": 1,
+      "tag": "out1",
+      "meta": ""
+    },
+    {
+      "type": "signal",
+      "index": 2,
+      "tag": "out2",
+      "meta": ""
+    },
+    {
+      "type": "signal",
+      "index": 3,
+      "tag": "out3",
+      "meta": ""
+    },
+    {
+      "type": "signal",
+      "index": 4,
+      "tag": "out4",
+      "meta": ""
+    }
+  ],
+  "presetid": "rnbo",
+  "meta": {
+    "architecture": "x64",
+    "filename": "LoFi - Drifter.maxpat",
+    "rnboobjname": "LoFiDrifter",
+    "maxversion": "8.6.5",
+    "rnboversion": "1.3.3",
+    "name": "untitled"
+  }
+}

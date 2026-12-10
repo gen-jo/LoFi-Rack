@@ -10,3 +10,9 @@
 [submodule "Submodules/BA_ProductConfigEditor"]
 	path = Submodules/BA_ProductConfigEditor
 	url = https://github.com/Benedikt-Adams/BA_ProductConfigEditor
+[submodule "Submodules/yum_GenWrapper"]
+	path = Submodules/yum_GenWrapper
+	url = https://github.com/Yum-Audio/yum_GenWrapper.git
+[submodule "Submodules/yum_RNBOAudioProcessor"]
+	path = Submodules/yum_RNBOAudioProcessor
+	url = https://github.com/Yum-Audio/yum_RNBOAudioProcessor
