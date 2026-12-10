@@ -117,13 +117,14 @@ struct ParsedProductConfig
         if (!parsedAaxCategories.isEmpty())
             aaxCategories = parsedAaxCategories;
 
-        bundleId = "com."
-                 + sanitizeBundleSegment(companyName, "companyname")
-                 + "."
-                 + sanitizeBundleSegment(productName, "productname");
+        bundleId = readString(parsed, "bundleId",
+                              "com."
+                                  + sanitizeBundleSegment(companyName, "companyname")
+                                  + "."
+                                  + sanitizeBundleSegment(productName, "productname"));
 
-        pluginCode = inferFourCC(productName, "PROD");
-        manufacturerCode = inferFourCC(companyName, "COMP");
+        pluginCode = readString(parsed, "pluginCode", inferFourCC(productName, "PROD"));
+        manufacturerCode = readString(parsed, "manufacturerCode", inferFourCC(companyName, "COMP"));
     }
 };
 

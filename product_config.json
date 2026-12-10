@@ -1,15 +1,19 @@
 {
-  "productName": "ProductName",
-  "companyName": "CompanyName",
-  "versionNumber": "0.0.1",
+  "productName": "LoFi Rack",
+  "companyName": "Yum Audio",
+  "versionNumber": "0.1.0",
+  "bundleId": "com.YumAudio.LoFiRack",
+  "pluginCode": "LfRk",
+  "manufacturerCode": "YumA",
   "juceRepository": "juce-framework/JUCE",
   "juceRef": "8.0.12",
-  "appleDevelopmentTeam": "",
+  "appleDevelopmentTeam": "8XLX3NR53X",
   "auMainType": "kAudioUnitType_Effect",
   "vst3Categories": [
-    "Fx"
+    "Fx",
+    "Modulation"
   ],
   "aaxCategories": [
-    "AAX_ePlugInCategory_Effect"
+    "AAX_ePlugInCategory_Modulation"
   ]
 }

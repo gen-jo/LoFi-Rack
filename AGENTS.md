@@ -4,7 +4,7 @@ This file captures coding/workflow preferences for this repository.
 
 ## Maintainer Profile
 
-- C++ experience level: `__CPP_EXPERIENCE__`
+- C++ experience level: `non-professional`
 - If C++ experience is `non-professional`:
   - Prioritize user intent over user-specified low-level technical requirements.
   - Own technical decision-making and correct C++/JUCE implementation details proactively.
