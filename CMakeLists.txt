@@ -310,6 +310,70 @@ target_sources(PluginProduct PRIVATE
   Source/PluginEditor.cpp
 )
 
+# ---- LoFi Rack DSP -----------------------------------------------------------
+# gen~ exports (Playtime V1, Flux Machine, Tapestop) and the RNBO 1.3.3 export (Drifter) are
+# compiled unchanged, each in its own translation unit. genlib and RNBO are compiled once.
+set(LOFI_GEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Submodules/yum_GenWrapper")
+set(LOFI_RNBO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Submodules/yum_RNBOAudioProcessor/rnbo")
+
+if(NOT EXISTS "${LOFI_GEN_DIR}/gen_dsp/genlib.cpp" OR NOT EXISTS "${LOFI_RNBO_DIR}/RNBO.cpp")
+  message(FATAL_ERROR "yum_GenWrapper or yum_RNBOAudioProcessor submodule is missing. Run: git submodule update --init Submodules/yum_GenWrapper Submodules/yum_RNBOAudioProcessor")
+endif()
+
+set(LOFI_RACK_DSP_SOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/LofiModule.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/RackEngine.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Rack/RackParameters.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/GenParameterNames.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/GenModule.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/DrifterModule.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/PitchDropoutModule.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Modules/ModuleFactory.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/PitchDropout/PitchDropoutEngine.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/PitchDropout/PitchDropoutParameters.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/PitchDropout/PitchDropoutTransport.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/PitchDropout/PitchDropoutVisualisationData.cpp"
+)
+
+set(LOFI_RACK_GENLIB_SOURCES
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Gen/GenRuntime.cpp"
+  "${LOFI_GEN_DIR}/gen_dsp/json.c"
+  "${LOFI_GEN_DIR}/gen_dsp/json_builder.c"
+)
+
+set(LOFI_RACK_EXPORT_SOURCES
+  ${LOFI_RACK_GENLIB_SOURCES}
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Gen/GenPlaytimeExport.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Gen/GenFluxMachineExport.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Gen/GenTapestopExport.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Drifter/RnboLibrary.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Source/DSP/Drifter/RnboDrifterPatcher.cpp"
+)
+
+# Generated third-party code: no warnings. json_parse_ex clashes with the VST3 SDK.
+if(MSVC)
+  set_source_files_properties(${LOFI_RACK_EXPORT_SOURCES} PROPERTIES COMPILE_OPTIONS "/w")
+else()
+  set_source_files_properties(${LOFI_RACK_EXPORT_SOURCES} PROPERTIES COMPILE_OPTIONS "-w")
+endif()
+set_source_files_properties(${LOFI_RACK_GENLIB_SOURCES} PROPERTIES COMPILE_DEFINITIONS "json_parse_ex=json_parse_ex_gen")
+
+function(lofi_rack_add_dsp target_name)
+  target_sources(${target_name} PRIVATE ${LOFI_RACK_DSP_SOURCES} ${LOFI_RACK_EXPORT_SOURCES})
+  target_include_directories(${target_name} PRIVATE
+    "${LOFI_GEN_DIR}/gen_dsp"
+    "${LOFI_GEN_DIR}/yum_dsp"
+    "${LOFI_RNBO_DIR}"
+    "${LOFI_RNBO_DIR}/common"
+    "${LOFI_RNBO_DIR}/src"
+    "${LOFI_RNBO_DIR}/src/3rdparty"
+  )
+  # The Drifter patcher is linked statically and passed to RNBO::CoreObject directly.
+  target_compile_definitions(${target_name} PRIVATE RNBO_NO_PATCHERFACTORY=1)
+endfunction()
+
+lofi_rack_add_dsp(PluginProduct)
+
 target_compile_definitions(PluginProduct PRIVATE
   JUCE_VST3_CAN_REPLACE_VST2=0
   JUCE_WEB_BROWSER=0
@@ -357,14 +421,23 @@ if(BUILD_TESTING)
   )
 
   if(PLUGIN_TEST_SOURCES)
-    add_executable(PluginProductTests
-      ${PLUGIN_TEST_SOURCES}
+    # Console app so the tests can use JUCE and the rack DSP directly.
+    juce_add_console_app(PluginProductTests PRODUCT_NAME "LoFi Rack Tests")
+    juce_generate_juce_header(PluginProductTests)
+
+    target_sources(PluginProductTests PRIVATE ${PLUGIN_TEST_SOURCES})
+    lofi_rack_add_dsp(PluginProductTests)
+
+    target_compile_definitions(PluginProductTests PRIVATE
+      LOFI_RACK_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Tests"
+      JUCE_WEB_BROWSER=0
+      JUCE_USE_CURL=0
     )
 
-    target_compile_features(PluginProductTests PRIVATE cxx_std_20)
-
     target_link_libraries(PluginProductTests PRIVATE
+      juce::juce_audio_utils
       Catch2::Catch2WithMain
+      juce::juce_recommended_config_flags
     )
 
     include("${Catch2_SOURCE_DIR}/extras/Catch.cmake")
