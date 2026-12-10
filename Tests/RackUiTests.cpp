@@ -173,3 +173,45 @@ TEST_CASE ("Render the rack views", "[.snapshot]")
 
     ui.view.closeDrawer();
 }
+
+TEST_CASE ("Import copies a preset into the preset folder and loads it", "[ui][state]")
+{
+    const juce::ScopedJuceInitialiser_GUI juceInitialiser;
+    const juce::TemporaryFile folder, elsewhere;
+    RackHost host;
+    LofiRack::UI::RackPresets presets (host.state, host.engine, folder.getFile());
+    LofiRack::UI::RackPresets other (host.state, host.engine, elsewhere.getFile());
+
+    host.setParameter ("dr_drift", 64.0f);
+    REQUIRE (other.save ("Shared"));
+    host.setParameter ("dr_drift", 10.0f);
+    REQUIRE (presets.save ("Shared"));
+
+    const auto source = elsewhere.getFile().getChildFile ("Shared.lofirack");
+    REQUIRE (presets.importFile (source));
+    CHECK (host.getParameter ("dr_drift") == 64.0f);
+    CHECK (presets.list().size() == 2);           // A different file with the same name gets a new name.
+    CHECK (source.existsAsFile());
+
+    REQUIRE (presets.importFile (source));
+    CHECK (presets.list().size() == 2);           // The same file again is not copied twice.
+}
+
+TEST_CASE ("Factory presets are installed once", "[ui][state]")
+{
+    const juce::ScopedJuceInitialiser_GUI juceInitialiser;
+    const juce::TemporaryFile folder;
+    RackHost host;
+    LofiRack::UI::RackPresets presets (host.state, host.engine, folder.getFile());
+
+    presets.installFactoryPresets();
+    const auto installed = presets.list();
+    REQUIRE (installed.size() >= 6);
+
+    for (const auto& file : installed)
+        CHECK (presets.load (file));
+
+    installed.getFirst().deleteFile();
+    presets.installFactoryPresets();
+    CHECK (presets.list().size() == installed.size() - 1);
+}

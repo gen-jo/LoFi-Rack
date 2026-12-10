@@ -195,7 +195,7 @@ void RackHeader::importPreset()
                               const auto file = fc.getResult();
 
                               if (file.existsAsFile())
-                                  presets.load (file);
+                                  presets.importFile (file);
                           });
 }
 } // namespace LofiRack::UI

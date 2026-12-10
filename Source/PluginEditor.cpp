@@ -88,6 +88,7 @@ PluginEditor::PluginEditor (PluginProcessor& processorToUse)
  #endif
 #endif
 {
+    rackView->getPresets().installFactoryPresets();
     addAndMakeVisible (*rackView);
     setResizable (true, true);
     setResizeLimits (minimumEditorWidth,

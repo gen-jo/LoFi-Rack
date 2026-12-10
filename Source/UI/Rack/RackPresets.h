@@ -22,6 +22,12 @@ public:
     bool saveTo (const juce::File& file);
     bool load (const juce::File& file);
 
+    /** Copies a preset file into the preset folder (a new name if a different file has its name) and loads it. */
+    bool importFile (const juce::File& file);
+
+    /** Writes the factory presets into the preset folder once. A preset the user deleted or changed stays so. */
+    void installFactoryPresets();
+
     /** All parameters to their defaults and the default chain order. */
     void loadInit();
 

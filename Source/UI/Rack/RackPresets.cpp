@@ -2,11 +2,16 @@
 
 #include "../../DSP/Rack/RackState.h"
 
+#include <RackBinaryData.h>
+
 namespace LofiRack::UI
 {
 namespace
 {
 const juce::Identifier presetNameProperty { "presetName" };
+
+// Change the version to install factory presets that were added later.
+constexpr auto factoryMarkerName = ".factory-presets-1";
 } // namespace
 
 RackPresets::RackPresets (juce::AudioProcessorValueTreeState& parametersToUse, RackEngine& engineToUse, juce::File directoryToUse)
@@ -64,6 +69,61 @@ bool RackPresets::load (const juce::File& file)
 
     setCurrentName (file.getFileNameWithoutExtension());
     return true;
+}
+
+bool RackPresets::importFile (const juce::File& file)
+{
+    if (! file.existsAsFile())
+        return false;
+
+    if (file.getParentDirectory() == directory)
+        return load (file);
+
+    if (! directory.createDirectory())
+        return false;
+
+    // The same file imported again is loaded from its earlier copy.
+    for (const auto& existing : list())
+        if (existing.hasIdenticalContentTo (file))
+            return load (existing);
+
+    auto target = directory.getChildFile (file.getFileNameWithoutExtension() + fileExtension);
+
+    if (target.existsAsFile())
+        target = target.getNonexistentSibling (false);
+
+    if (! target.existsAsFile() && ! file.copyFileTo (target))
+        return false;
+
+    return load (target);
+}
+
+void RackPresets::installFactoryPresets()
+{
+    const auto marker = directory.getChildFile (factoryMarkerName);
+
+    if (marker.exists() || ! directory.createDirectory())
+        return;
+
+    for (auto i = 0; i < RackBinaryData::namedResourceListSize; ++i)
+    {
+        const juce::String fileName (RackBinaryData::originalFilenames[i]);
+
+        if (! fileName.endsWith (fileExtension))
+            continue;
+
+        const auto target = directory.getChildFile (fileName);
+
+        if (target.exists())
+            continue;
+
+        auto size = 0;
+
+        if (const auto* data = RackBinaryData::getNamedResource (RackBinaryData::namedResourceList[i], size))
+            target.replaceWithData (data, static_cast<size_t> (size));
+    }
+
+    marker.create();
 }
 
 void RackPresets::loadInit()
